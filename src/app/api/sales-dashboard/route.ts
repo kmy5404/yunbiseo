@@ -10,6 +10,7 @@ interface SaleRow {
   productName: string;
   date: Date;
   weekLabel: string; // 시트의 "주차" 컬럼값 ("5월4주차" 형식)
+  channelName: string; // 원본 판매채널명
   channel: Channel;
   season: Season;
   roundLabel: RoundLabel;
@@ -24,7 +25,8 @@ function classifyChannel(ch: string, type: string): Channel {
   if (ch.includes("사내판매")) return "사내판매";
   if (ch.includes("폐쇄몰")) return "폐쇄몰";
   if (ch.includes("B2B")) return "B2B";
-  if (type === "정상판매") return "EC";
+  // 정상반품은 해당 EC 채널의 반품이므로 EC로 분류
+  if (type === "정상판매" || type === "정상반품") return "EC";
   return "EX";
 }
 
@@ -96,12 +98,14 @@ function parseSaleRows(rows: string[][]): SaleRow[] {
       if (!date) return null;
       const 품번 = r[iCode] ?? "";
       const qty = Number(r[iQty]) || 0;
+      const rawCh = r[iCh] ?? "";
       return {
         styleCode: 품번.slice(0, 10),
         productName: r[iName] ?? "",
         date,
         weekLabel: r[iWeek] ?? "",
-        channel: classifyChannel(r[iCh] ?? "", r[iType] ?? ""),
+        channelName: rawCh,
+        channel: classifyChannel(rawCh, r[iType] ?? ""),
         season: classifySeason(품번),
         roundLabel: classifyRound(r[iNormal] ?? "0"),
         mainCategory: r[iMain] ?? "",
@@ -225,11 +229,23 @@ function computeViewData(
   const r1Sum = sumSales(rows.filter((r) => r.roundLabel === "1R"));
   const r2Sum = sumSales(rows.filter((r) => r.roundLabel === "2R"));
 
+  // 판매채널별 집계 (원본 채널명 기준)
+  const chMap = new Map<string, { qty: number; saleAmount: number; tagAmount: number }>();
+  for (const r of rows) {
+    const v = chMap.get(r.channelName) ?? { qty: 0, saleAmount: 0, tagAmount: 0 };
+    v.qty += r.qty; v.saleAmount += r.saleAmount; v.tagAmount += r.tagAmount;
+    chMap.set(r.channelName, v);
+  }
+  const channelBreakdown = [...chMap.entries()]
+    .map(([name, v]) => ({ name, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount, priceRate: calcPriceRate(v.saleAmount, v.tagAmount) }))
+    .sort((a, b) => b.saleAmount - a.saleAmount);
+
   return {
     weeks,
     months,
     topProducts,
     categoryStats,
+    channelBreakdown,
     roundSummary: {
       "1R": { ...r1Sum, priceRate: calcPriceRate(r1Sum.saleAmount, r1Sum.tagAmount) },
       "2R": { ...r2Sum, priceRate: calcPriceRate(r2Sum.saleAmount, r2Sum.tagAmount) },

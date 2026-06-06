@@ -42,17 +42,25 @@ interface CatStat {
   main: string; qty: number; total: number; tagTotal: number; priceRate: number; pct: number;
   subs: { sub: string; qty: number; total: number; pct: number }[];
 }
+interface ChannelStat { name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number }
 interface ViewData {
   weeks: WeekStat[];
   months: MonthStat[];
   topProducts: Product[];
   categoryStats: CatStat[];
+  channelBreakdown: ChannelStat[];
   roundSummary: { "1R": SumStat; "2R": SumStat };
 }
 interface DashData {
   dataRange: { from: string; to: string };
   latestWeekLabel: string;
   views: Record<ViewKey, ViewData>;
+}
+
+function calcPriceRateDisplay(items: { saleAmount: number; tagAmount: number }[]) {
+  const totalSale = items.reduce((s, c) => s + c.saleAmount, 0);
+  const totalTag = items.reduce((s, c) => s + c.tagAmount, 0);
+  return totalTag > 0 ? `${((totalSale / totalTag) * 100).toFixed(1)}%` : "—";
 }
 
 function ProgressBar({ pct, color = "bg-primary" }: { pct: number; color?: string }) {
@@ -146,7 +154,7 @@ export default function SalesReportPage() {
   }
 
   const vd = data.views[view];
-  const { weeks, months, topProducts, categoryStats, roundSummary } = vd;
+  const { weeks, months, topProducts, categoryStats, channelBreakdown, roundSummary } = vd;
   const pieData = categoryStats.slice(0, 9).map((c) => ({ name: c.main, value: c.total, pct: c.pct }));
   const latestWeek = weeks[weeks.length - 1];
   const latestMonth = months[months.length - 1];
@@ -344,6 +352,55 @@ export default function SalesReportPage() {
           </Card>
         </>
       )}
+
+      {/* ─── 공통: 판매채널별 매출 ─── */}
+      <SectionIntro title={`판매채널별 매출 — ${view}`} className="mt-6 mb-3" />
+      <Card>
+        <CardContent className="pt-4 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-muted-foreground">
+                <th className="text-left py-2 pr-3">판매채널</th>
+                <th className="text-right py-2 pr-3">실판매금액</th>
+                <th className="text-right py-2 pr-3">TAG금액</th>
+                <th className="text-right py-2 pr-3">판가율</th>
+                <th className="text-right py-2">수량</th>
+              </tr>
+            </thead>
+            <tbody>
+              {channelBreakdown.map((c) => (
+                <tr key={c.name} className="border-b last:border-0 hover:bg-muted/30">
+                  <td className="py-2 pr-3 font-medium">{c.name}</td>
+                  <td className={`py-2 pr-3 text-right font-medium ${c.saleAmount < 0 ? "text-red-500" : ""}`}>
+                    {fmt(c.saleAmount)}원
+                  </td>
+                  <td className="py-2 pr-3 text-right text-muted-foreground">{fmt(c.tagAmount)}원</td>
+                  <td className="py-2 pr-3 text-right">{c.priceRate.toFixed(1)}%</td>
+                  <td className={`py-2 text-right text-muted-foreground ${c.qty < 0 ? "text-red-500" : ""}`}>
+                    {c.qty.toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+              {/* 합계 행 */}
+              <tr className="border-t-2 bg-muted/30 font-semibold">
+                <td className="py-2 pr-3">합계</td>
+                <td className="py-2 pr-3 text-right">
+                  {fmt(channelBreakdown.reduce((s, c) => s + c.saleAmount, 0))}원
+                </td>
+                <td className="py-2 pr-3 text-right text-muted-foreground">
+                  {fmt(channelBreakdown.reduce((s, c) => s + c.tagAmount, 0))}원
+                </td>
+                <td className="py-2 pr-3 text-right">
+                  {calcPriceRateDisplay(channelBreakdown)}
+                </td>
+                <td className="py-2 text-right text-muted-foreground">
+                  {channelBreakdown.reduce((s, c) => s + c.qty, 0).toLocaleString()}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
 
       {/* ─── 공통: 1R / 2R ─── */}
       <SectionIntro title="1R / 2R 매출 현황 (전체 기간)" className="mt-6 mb-3" />
