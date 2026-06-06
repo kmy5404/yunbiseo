@@ -324,7 +324,7 @@ export default function SalesReportPage() {
                         <th className="text-right py-2 pr-3">이번 주</th>
                         <th className="text-right py-2 pr-3">전주</th>
                         <th className="text-right py-2 pr-3">변동액</th>
-                        <th className="text-right py-2">변동률</th>
+                        <th className="text-right py-2">달성률(전주比)</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -337,11 +337,17 @@ export default function SalesReportPage() {
                             {diff >= 0 ? "+" : ""}{fmtMan(diff)}원
                           </td>
                           <td className="py-2 text-right">
-                            <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded",
-                              diff >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
-                              {diff >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                              {diff >= 0 ? "+" : ""}{diffPct.toFixed(1)}%
-                            </span>
+                            {(() => {
+                              const ach = prev > 0 ? (curr / prev) * 100 : curr > 0 ? null : 0;
+                              const over = ach === null || ach >= 100;
+                              return (
+                                <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded",
+                                  over ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
+                                  {over ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                                  {ach === null ? "신규" : `${ach.toFixed(1)}%`}
+                                </span>
+                              );
+                            })()}
                           </td>
                         </tr>
                       ))}
