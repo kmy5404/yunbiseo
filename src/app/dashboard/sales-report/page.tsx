@@ -54,6 +54,8 @@ interface ViewData {
   weeks: WeekStat[];
   months: MonthStat[];
   topProducts: Product[];
+  topProducts1R: Product[];
+  topProducts2R: Product[];
   categoryStats: CatStat[];
   channelBreakdown: ChannelStat[];
   roundSummary: { "1R": SumStat; "2R": SumStat };
@@ -161,7 +163,7 @@ export default function SalesReportPage() {
   }
 
   const vd = data.views[view];
-  const { weeks, months, topProducts, categoryStats, channelBreakdown, roundSummary } = vd;
+  const { weeks, months, topProducts1R, topProducts2R, categoryStats, channelBreakdown, roundSummary } = vd;
   const pieData = categoryStats.slice(0, 9).map((c) => ({ name: c.main, value: c.total, pct: c.pct }));
   const latestWeek = weeks[weeks.length - 1];
   const latestMonth = months[months.length - 1];
@@ -486,40 +488,46 @@ export default function SalesReportPage() {
         })}
       </div>
 
-      {/* ─── 공통: 상위 10개 상품 ─── */}
+      {/* ─── 공통: 상위 10개 상품 (1R / 2R) ─── */}
       <SectionIntro title={`상위 10개 상품 — ${view}`} className="mt-6 mb-3" />
-      <Card>
-        <CardContent className="pt-4 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-muted-foreground">
-                <th className="text-left py-2 pr-2 w-6">#</th>
-                <th className="text-left py-2 pr-3">스타일코드</th>
-                <th className="text-left py-2 pr-3">상품명</th>
-                <th className="text-right py-2 pr-3">실판매금액</th>
-                <th className="text-right py-2 pr-3">TAG금액</th>
-                <th className="text-right py-2 pr-3">판가율</th>
-                <th className="text-right py-2">수량</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topProducts.length === 0 ? (
-                <tr><td colSpan={7} className="py-8 text-center text-muted-foreground">데이터 없음</td></tr>
-              ) : topProducts.map((p, i) => (
-                <tr key={p.code} className="border-b last:border-0 hover:bg-muted/30">
-                  <td className="py-2 pr-2 text-muted-foreground text-xs">{i + 1}</td>
-                  <td className="py-2 pr-3 font-mono text-xs">{p.code}</td>
-                  <td className="py-2 pr-3">{p.name}</td>
-                  <td className="py-2 pr-3 text-right font-medium">{fmt(p.saleAmount)}원</td>
-                  <td className="py-2 pr-3 text-right text-muted-foreground">{fmt(p.tagAmount)}원</td>
-                  <td className="py-2 pr-3 text-right">{p.priceRate.toFixed(1)}%</td>
-                  <td className="py-2 text-right text-muted-foreground">{p.qty.toLocaleString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {([["1R", topProducts1R], ["2R", topProducts2R]] as const).map(([round, products]) => (
+          <Card key={round}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <RoundBadge label={round} />
+                {round === "1R" ? "이월상품" : "정상상품"} 상위 10
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-muted-foreground">
+                    <th className="text-left py-2 pr-2 w-6">#</th>
+                    <th className="text-left py-2 pr-2">스타일코드</th>
+                    <th className="text-left py-2 pr-2">상품명</th>
+                    <th className="text-right py-2 pr-2">실판매금액</th>
+                    <th className="text-right py-2">판가율</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.length === 0 ? (
+                    <tr><td colSpan={5} className="py-6 text-center text-muted-foreground text-xs">데이터 없음</td></tr>
+                  ) : products.map((p, i) => (
+                    <tr key={p.code} className="border-b last:border-0 hover:bg-muted/30">
+                      <td className="py-2 pr-2 text-muted-foreground text-xs">{i + 1}</td>
+                      <td className="py-2 pr-2 font-mono text-xs">{p.code}</td>
+                      <td className="py-2 pr-2 text-xs truncate max-w-[100px]" title={p.name}>{p.name}</td>
+                      <td className="py-2 pr-2 text-right font-medium text-xs">{fmt(p.saleAmount)}원</td>
+                      <td className="py-2 text-right text-xs">{p.priceRate.toFixed(1)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
       {/* ─── 공통: 카테고리별 매출 비중 ─── */}
       <SectionIntro title="카테고리별 매출 비중" className="mt-6 mb-3" />

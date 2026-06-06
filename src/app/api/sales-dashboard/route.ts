@@ -225,17 +225,22 @@ function computeViewData(
     }))
     .sort((a, b) => b.saleAmount - a.saleAmount);
 
-  // 상위 10개 상품 (전체 기간)
-  const productMap = new Map<string, { name: string; qty: number; saleAmount: number; tagAmount: number }>();
-  for (const r of rows) {
-    const v = productMap.get(r.styleCode) ?? { name: r.productName, qty: 0, saleAmount: 0, tagAmount: 0 };
-    v.qty += r.qty; v.saleAmount += r.saleAmount; v.tagAmount += r.tagAmount;
-    productMap.set(r.styleCode, v);
+  // 상위 10개 상품 — 전체 / 1R / 2R 분리
+  function buildTopProducts(subset: SaleRow[]) {
+    const m = new Map<string, { name: string; qty: number; saleAmount: number; tagAmount: number }>();
+    for (const r of subset) {
+      const v = m.get(r.styleCode) ?? { name: r.productName, qty: 0, saleAmount: 0, tagAmount: 0 };
+      v.qty += r.qty; v.saleAmount += r.saleAmount; v.tagAmount += r.tagAmount;
+      m.set(r.styleCode, v);
+    }
+    return [...m.entries()]
+      .map(([code, v]) => ({ code, name: v.name, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount, priceRate: calcPriceRate(v.saleAmount, v.tagAmount) }))
+      .sort((a, b) => b.saleAmount - a.saleAmount)
+      .slice(0, 10);
   }
-  const topProducts = [...productMap.entries()]
-    .map(([code, v]) => ({ code, name: v.name, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount, priceRate: calcPriceRate(v.saleAmount, v.tagAmount) }))
-    .sort((a, b) => b.saleAmount - a.saleAmount)
-    .slice(0, 10);
+  const topProducts = buildTopProducts(rows);
+  const topProducts1R = buildTopProducts(rows.filter((r) => r.roundLabel === "1R"));
+  const topProducts2R = buildTopProducts(rows.filter((r) => r.roundLabel === "2R"));
 
   // 카테고리별 비중 (전체 기간)
   const totalSale = rows.reduce((s, r) => s + r.saleAmount, 0);
@@ -268,6 +273,8 @@ function computeViewData(
     weeks,
     months,
     topProducts,
+    topProducts1R,
+    topProducts2R,
     categoryStats,
     channelBreakdown,
     roundSummary: {
