@@ -21,7 +21,6 @@ const PIE_COLORS = [
 ];
 
 type ViewKey = "전체" | "EC" | "EX";
-type Season = "SS" | "FW";
 
 function fmt(n: number) {
   return new Intl.NumberFormat("ko-KR").format(Math.round(n));
@@ -54,7 +53,6 @@ interface ViewStats {
   monthlyProgress: MonthlyProgress;
 }
 interface DashData {
-  season: string;
   dataRange: { from: string; to: string };
   latestWeekLabel: string;
   views: Record<ViewKey, ViewStats>;
@@ -78,17 +76,16 @@ function RoundBadge({ label }: { label: string }) {
 }
 
 export default function SalesReportPage() {
-  const [season, setSeason] = useState<Season>("SS");
   const [view, setView] = useState<ViewKey>("전체");
   const [data, setData] = useState<DashData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (s: Season) => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/sales-dashboard?season=${s}`);
+      const res = await fetch("/api/sales-dashboard");
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error((body as { error?: string }).error ?? "로드 실패");
@@ -101,20 +98,7 @@ export default function SalesReportPage() {
     }
   }, []);
 
-  useEffect(() => { load(season); }, [season, load]);
-
-  const SeasonTabs = () => (
-    <div className="flex gap-2 mb-1">
-      {(["SS", "FW"] as Season[]).map((s) => (
-        <button key={s} onClick={() => setSeason(s)}
-          className={cn("px-5 py-1.5 rounded-full text-sm font-medium border transition-colors",
-            season === s ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted"
-          )}>
-          {s === "SS" ? "🌸 SS (봄/여름)" : "🍂 FW (가을/겨울)"}
-        </button>
-      ))}
-    </div>
-  );
+  useEffect(() => { load(); }, [load]);
 
   const ViewTabs = () => (
     <div className="flex gap-2 mb-4 border-b pb-3">
@@ -132,7 +116,6 @@ export default function SalesReportPage() {
   if (loading) {
     return (
       <PageShell>
-        <SeasonTabs />
         <PageHeader title="주간 매출 대시보드" description="구글 시트 데이터를 불러오는 중..." />
         <div className="flex items-center justify-center h-64 text-muted-foreground">
           <RefreshCw className="w-5 h-5 animate-spin mr-2" /> 로딩 중...
@@ -143,10 +126,9 @@ export default function SalesReportPage() {
   if (error || !data) {
     return (
       <PageShell>
-        <SeasonTabs />
         <div className="flex flex-col items-center justify-center h-64 gap-4 text-muted-foreground">
           <p className="text-red-500">{error ?? "데이터 없음"}</p>
-          <Button variant="outline" onClick={() => load(season)}>다시 시도</Button>
+          <Button variant="outline" onClick={() => load()}>다시 시도</Button>
         </div>
       </PageShell>
     );
@@ -163,12 +145,11 @@ export default function SalesReportPage() {
           title="주간 매출 대시보드"
           description={`${data.latestWeekLabel} 기준 · ${data.dataRange.from} ~ ${data.dataRange.to}`}
         />
-        <Button variant="outline" size="sm" onClick={() => load(season)}>
+        <Button variant="outline" size="sm" onClick={() => load()}>
           <RefreshCw className="w-4 h-4 mr-1" /> 새로고침
         </Button>
       </div>
 
-      <SeasonTabs />
       <ViewTabs />
 
       {/* 주간 매출 요약 */}

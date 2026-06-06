@@ -254,14 +254,10 @@ function computeViewStats(
   };
 }
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const seasonFilter = (searchParams.get("season") ?? "SS") as "SS" | "FW";
-
     const rawRows = await getSheetRows("판매내역1R+2R");
-    const allRows = parseSaleRows(rawRows);
-    const rows = allRows.filter((r) => r.season === seasonFilter);
+    const rows = parseSaleRows(rawRows);
 
     const targets = await readTargets();
     const today = new Date();
@@ -281,9 +277,10 @@ export async function GET(req: NextRequest) {
     const ecRows = rows.filter((r) => r.channel === "EC");
     const exRows = rows.filter((r) => r.channel === "EX");
 
+    const sortedRows = [...rows].sort((a, b) => a.date.getTime() - b.date.getTime());
+
     return NextResponse.json({
-      season: seasonFilter,
-      dataRange: { from: latestDate ? rows.sort((a, b) => a.date.getTime() - b.date.getTime())[0]?.date.toISOString().slice(0, 10) : null, to: latestDate.toISOString().slice(0, 10) },
+      dataRange: { from: sortedRows[0]?.date.toISOString().slice(0, 10) ?? null, to: latestDate.toISOString().slice(0, 10) },
       latestWeekLabel: `${latestYear}-W${String(latestWeek).padStart(2, "0")}`,
       views: {
         전체: computeViewStats(rows, targets, latestWeek, latestYear, progressMonth, progressYear, "bd"),
