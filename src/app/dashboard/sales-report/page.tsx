@@ -220,8 +220,8 @@ export default function SalesReportPage() {
                     labelFormatter={(l: unknown) => String(l)}
                   />
                   <Legend />
-                  <Bar dataKey="1R.saleAmount" name="1R(이월)" stackId="a" fill="#4a9d9d" />
-                  <Bar dataKey="2R.saleAmount" name="2R(정상)" stackId="a" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="1R.saleAmount" name="1R(정상)" stackId="a" fill="#4a9d9d" />
+                  <Bar dataKey="2R.saleAmount" name="2R(이월)" stackId="a" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </div>
             </CardContent>
@@ -263,7 +263,7 @@ export default function SalesReportPage() {
                         {(["1R", "2R"] as const).map((r) => (
                           <tr key={`${w.label}-${r}`} className="border-b last:border-0 text-xs text-muted-foreground hover:bg-muted/20">
                             <td className="py-1.5 pr-3 pl-4 flex items-center gap-1">
-                              <RoundBadge label={r} /><span>{r === "1R" ? "이월" : "정상"}</span>
+                              <RoundBadge label={r} /><span>{r === "1R" ? "정상" : "이월"}</span>
                             </td>
                             <td className="py-1.5 pr-3 text-right">{fmt(w[r].saleAmount)}원</td>
                             <td className="py-1.5 pr-3 text-right">{fmt(w[r].tagAmount)}원</td>
@@ -318,8 +318,8 @@ export default function SalesReportPage() {
                     labelFormatter={(l: unknown) => String(l)}
                   />
                   <Legend />
-                  <Bar dataKey="1R.saleAmount" name="1R(이월)" stackId="a" fill="#4a9d9d" />
-                  <Bar dataKey="2R.saleAmount" name="2R(정상)" stackId="a" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="1R.saleAmount" name="1R(정상)" stackId="a" fill="#4a9d9d" />
+                  <Bar dataKey="2R.saleAmount" name="2R(이월)" stackId="a" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -369,7 +369,7 @@ export default function SalesReportPage() {
                       {(["1R", "2R"] as const).map((r) => (
                         <tr key={`${m.label}-${r}`} className="border-b last:border-0 text-xs text-muted-foreground hover:bg-muted/20">
                           <td className="py-1.5 pr-3 pl-4 flex items-center gap-1">
-                            <RoundBadge label={r} /><span>{r === "1R" ? "이월" : "정상"}</span>
+                            <RoundBadge label={r} /><span>{r === "1R" ? "정상" : "이월"}</span>
                           </td>
                           <td className="py-1.5 pr-3 text-right">{fmt(m[r].saleAmount)}원</td>
                           <td className="py-1.5 pr-3 text-right">{fmt(m[r].tagAmount)}원</td>
@@ -422,7 +422,7 @@ export default function SalesReportPage() {
                   {(["1R", "2R"] as const).map((r) => (
                     <tr key={`${c.name}-${r}`} className="border-b text-xs text-muted-foreground hover:bg-muted/20">
                       <td className="py-1.5 pr-3 pl-4 flex items-center gap-1">
-                        <RoundBadge label={r} /><span>{r === "1R" ? "이월" : "정상"}</span>
+                        <RoundBadge label={r} /><span>{r === "1R" ? "정상" : "이월"}</span>
                       </td>
                       <td className="py-1.5 pr-3 text-right">{fmt(c[r].saleAmount)}원</td>
                       <td className="py-1.5 pr-3 text-right">{fmt(c[r].tagAmount)}원</td>
@@ -465,7 +465,7 @@ export default function SalesReportPage() {
               <CardContent className="pt-4">
                 <div className="flex items-center gap-2 mb-3">
                   <RoundBadge label={r} />
-                  <span className="text-sm text-muted-foreground">{r === "1R" ? "이월상품" : "정상상품"}</span>
+                  <span className="text-sm text-muted-foreground">{r === "1R" ? "정상상품" : "이월상품"}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-sm">
                   <div>
@@ -496,7 +496,7 @@ export default function SalesReportPage() {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <RoundBadge label={round} />
-                {round === "1R" ? "이월상품" : "정상상품"} 상위 10
+                {round === "1R" ? "정상상품" : "이월상품"} 상위 10
               </CardTitle>
             </CardHeader>
             <CardContent className="overflow-x-auto">
