@@ -46,6 +46,15 @@ interface CatStat {
   main: string; qty: number; total: number; tagTotal: number; priceRate: number; pct: number;
   subs: { sub: string; qty: number; total: number; pct: number }[];
 }
+interface MonthChannelEntry {
+  channel: string; saleAmount: number; qty: number; tagAmount: number;
+  priceRate: number; pct: number;
+  target: number | null; achievement: number | null;
+}
+interface MonthlyChannelStat {
+  label: string; year: number; month: number;
+  channels: MonthChannelEntry[];
+}
 interface SubSubEntry { name: string; saleAmount: number; qty: number }
 interface SubCatEntry { sub: string; saleAmount: number; qty: number; subSubs: SubSubEntry[] }
 interface MainCatEntry {
@@ -62,6 +71,7 @@ interface ChannelStat {
 interface ViewData {
   weeks: WeekStat[];
   months: MonthStat[];
+  monthlyChannels: MonthlyChannelStat[];
   topProducts: Product[];
   topProducts1R: Product[];
   topProducts2R: Product[];
@@ -173,7 +183,7 @@ export default function SalesReportPage() {
   }
 
   const vd = data.views[view];
-  const { weeks, months, topProducts1R, topProducts2R, categoryStats, channelBreakdown, weeklyCategories, roundSummary } = vd;
+  const { weeks, months, monthlyChannels, topProducts1R, topProducts2R, categoryStats, channelBreakdown, weeklyCategories, roundSummary } = vd;
   const pieData = categoryStats.slice(0, 9).map((c) => ({ name: c.main, value: c.total, pct: c.pct }));
   const latestWeek = weeks[weeks.length - 1];
   const prevWeek = weeks[weeks.length - 2];
@@ -561,6 +571,63 @@ export default function SalesReportPage() {
               </StatsGrid>
             </>
           )}
+
+          {/* 채널별 월별 매출 구성 */}
+          <SectionIntro title={`채널별 월별 매출 구성 — ${view}`} className="mt-6 mb-3" />
+          <Card>
+            <CardContent className="pt-4 overflow-x-auto">
+              <div className="max-h-[480px] overflow-y-auto">
+                <table className="w-full text-sm">
+                  <thead className="sticky top-0 bg-background z-10">
+                    <tr className="border-b text-muted-foreground text-xs">
+                      <th className="text-left py-2 pr-3 w-16">월</th>
+                      <th className="text-left py-2 pr-3">채널</th>
+                      <th className="text-right py-2 pr-3">실판매금액</th>
+                      <th className="text-right py-2 pr-3">비중</th>
+                      <th className="text-right py-2 pr-3">판가율</th>
+                      <th className="text-right py-2 pr-3">목표</th>
+                      <th className="text-right py-2">달성률</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...monthlyChannels].reverse().map((m) => (
+                      <>
+                        <tr key={m.label} className="border-b bg-muted/20 font-semibold">
+                          <td colSpan={7} className="py-1.5 px-3 text-xs">{m.label} 채널별 구성</td>
+                        </tr>
+                        {m.channels.map((c) => (
+                          <tr key={`${m.label}-${c.channel}`} className="border-b last:border-0 hover:bg-muted/20">
+                            <td className="py-1.5 pr-3 pl-4 text-xs text-muted-foreground">↳</td>
+                            <td className="py-1.5 pr-3">
+                              <Badge variant="outline" className="text-xs font-medium">{c.channel}</Badge>
+                            </td>
+                            <td className="py-1.5 pr-3 text-right text-sm font-medium">{fmtMan(c.saleAmount)}원</td>
+                            <td className="py-1.5 pr-3 text-right text-xs text-muted-foreground">{c.pct.toFixed(1)}%</td>
+                            <td className="py-1.5 pr-3 text-right text-xs">{c.priceRate.toFixed(1)}%</td>
+                            <td className="py-1.5 pr-3 text-right text-xs text-muted-foreground">
+                              {c.target ? `${fmtMan(c.target)}원` : "—"}
+                            </td>
+                            <td className="py-1.5 text-right">
+                              {c.achievement != null ? (
+                                <div className="flex flex-col items-end gap-0.5">
+                                  <Badge variant={c.achievement >= 100 ? "default" : "outline"} className="text-xs">
+                                    {c.achievement.toFixed(1)}%
+                                  </Badge>
+                                  <div className="w-16">
+                                    <ProgressBar pct={c.achievement} color={c.achievement >= 100 ? "bg-green-600" : "bg-primary"} />
+                                  </div>
+                                </div>
+                              ) : <span className="text-xs text-muted-foreground">—</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* 월별 막대 차트 */}
           <SectionIntro title={`월별 실판매금액 — ${view}`} className="mt-6 mb-3" />

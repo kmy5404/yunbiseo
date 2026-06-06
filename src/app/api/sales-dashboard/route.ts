@@ -211,6 +211,45 @@ function computeViewData(
           : null,
     }));
 
+  // 월별 × 채널 집계 (EC/EX는 목표 포함)
+  const mthChAccum = new Map<string, {
+    label: string; year: number; month: number;
+    chs: Map<string, Agg>;
+  }>();
+  for (const r of rows) {
+    const year = r.date.getFullYear();
+    const month = r.date.getMonth() + 1;
+    const mKey = `${year}-${String(month).padStart(2, "0")}`;
+    if (!mthChAccum.has(mKey)) mthChAccum.set(mKey, { label: `${month}월`, year, month, chs: new Map() });
+    const mEntry = mthChAccum.get(mKey)!;
+    const v = mEntry.chs.get(r.channel) ?? emptyAgg();
+    addRow(v, r);
+    mEntry.chs.set(r.channel, v);
+  }
+  const monthlyChannels = [...mthChAccum.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, v]) => {
+      const monthTotal = [...v.chs.values()].reduce((s, c) => s + c.saleAmount, 0);
+      return {
+        label: v.label, year: v.year, month: v.month,
+        channels: [...v.chs.entries()]
+          .map(([ch, a]) => ({
+            channel: ch,
+            saleAmount: a.saleAmount, qty: a.qty, tagAmount: a.tagAmount,
+            priceRate: calcPriceRate(a.saleAmount, a.tagAmount),
+            pct: monthTotal > 0 ? (a.saleAmount / monthTotal) * 100 : 0,
+            target: ch === "EC" ? (targets[v.month]?.ec ?? null)
+                  : ch === "EX" ? (targets[v.month]?.ex ?? null) : null,
+            achievement: ch === "EC" && (targets[v.month]?.ec ?? 0) > 0
+              ? (a.saleAmount / targets[v.month].ec) * 100
+              : ch === "EX" && (targets[v.month]?.ex ?? 0) > 0
+                ? (a.saleAmount / targets[v.month].ex) * 100
+                : null,
+          }))
+          .sort((a, b) => b.saleAmount - a.saleAmount),
+      };
+    });
+
   // 판매채널별 집계 (1R/2R 포함)
   const chMap = new Map<string, AggR>();
   for (const r of rows) {
@@ -332,6 +371,7 @@ function computeViewData(
   return {
     weeks,
     months,
+    monthlyChannels,
     topProducts,
     topProducts1R,
     topProducts2R,
