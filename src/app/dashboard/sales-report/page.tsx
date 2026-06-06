@@ -160,7 +160,7 @@ export default function SalesReportPage() {
       <div className="flex items-center justify-between mb-2">
         <PageHeader
           title="매출 대시보드"
-          description={`${data.latestWeekLabel} 기준 · ${data.dataRange.from} ~ ${data.dataRange.to}`}
+          description={`데이터 기간: ${data.dataRange.from} ~ ${data.dataRange.to}`}
         />
         <Button variant="outline" size="sm" onClick={() => load()}>
           <RefreshCw className="w-4 h-4 mr-1" /> 새로고침
