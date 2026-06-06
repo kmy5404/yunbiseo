@@ -48,26 +48,82 @@ async function fetchNaverDatalab(
   startDate: string,
   endDate: string
 ): Promise<NaverTrendResponse> {
-  const res = await fetch("https://openapi.naver.com/v1/datalab/search", {
-    method: "POST",
-    headers: {
-      "X-Naver-Client-Id": process.env.NAVER_CLIENT_ID!,
-      "X-Naver-Client-Secret": process.env.NAVER_CLIENT_SECRET!,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      startDate,
-      endDate,
-      timeUnit: "week",
-      keywordGroups: keywords.map((kw) => ({ groupName: kw, keywords: [kw] })),
-    }),
+  // Next.js fetch 래핑 우회 — https 모듈 직접 사용
+  const https = await import("https");
+  const body = JSON.stringify({
+    startDate,
+    endDate,
+    timeUnit: "week",
+    keywordGroups: keywords.map((kw) => ({ groupName: kw, keywords: [kw] })),
   });
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Naver DataLab API 오류 (${res.status}): ${text}`);
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: "openapi.naver.com",
+        path: "/v1/datalab/search",
+        method: "POST",
+        headers: {
+          "X-Naver-Client-Id": process.env.NAVER_CLIENT_ID!,
+          "X-Naver-Client-Secret": process.env.NAVER_CLIENT_SECRET!,
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(body),
+        },
+        timeout: 15000,
+      },
+      (res) => {
+        let data = "";
+        res.on("data", (chunk: Buffer) => { data += chunk.toString(); });
+        res.on("end", () => {
+          if ((res.statusCode ?? 0) >= 400) {
+            reject(new Error(`Naver DataLab API 오류 (${res.statusCode}): ${data}`));
+            return;
+          }
+          try { resolve(JSON.parse(data) as NaverTrendResponse); }
+          catch { reject(new Error("JSON 파싱 실패: " + data.slice(0, 200))); }
+        });
+      }
+    );
+    req.on("error", reject);
+    req.on("timeout", () => { req.destroy(); reject(new Error("Naver API 타임아웃")); });
+    req.write(body);
+    req.end();
+  });
+}
+
+function delay(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchNaverDatalabWithRetry(
+  keywords: string[],
+  startDate: string,
+  endDate: string,
+  retries = 2
+): Promise<NaverTrendResponse> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fetchNaverDatalab(keywords, startDate, endDate);
+    } catch (e) {
+      if (attempt === retries) throw e;
+      await delay(1500 * (attempt + 1)); // 재시도 전 점진적 대기
+    }
   }
-  return res.json() as Promise<NaverTrendResponse>;
+  throw new Error("fetchNaverDatalab 최대 재시도 초과");
+}
+
+async function fetchBatchesSequential(
+  batches: string[][],
+  startDate: string,
+  endDate: string
+): Promise<NaverTrendResponse[]> {
+  const results: NaverTrendResponse[] = [];
+  for (const batch of batches) {
+    const res = await fetchNaverDatalabWithRetry(batch, startDate, endDate);
+    results.push(res);
+    await delay(600); // rate limit 방지
+  }
+  return results;
 }
 
 function chunk<T>(arr: T[], size: number): T[][] {
@@ -121,12 +177,9 @@ export async function POST(request: Request) {
   const lastYearResultMap = new Map<string, NaverPeriodData[]>();
 
   try {
-    const thisYearBatches = await Promise.all(
-      batches.map((b) => fetchNaverDatalab(b, thisYear.start, thisYear.end))
-    );
-    const lastYearBatches = await Promise.all(
-      batches.map((b) => fetchNaverDatalab(b, lastYear.start, lastYear.end))
-    );
+    const thisYearBatches = await fetchBatchesSequential(batches, thisYear.start, thisYear.end);
+    await delay(1500);
+    const lastYearBatches = await fetchBatchesSequential(batches, lastYear.start, lastYear.end);
 
     for (const res of thisYearBatches) {
       for (const r of res.results) thisYearResultMap.set(r.title, r.data);
