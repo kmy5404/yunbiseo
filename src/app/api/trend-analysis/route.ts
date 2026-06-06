@@ -1,0 +1,231 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { createRouteAuthErrorResponse, requireRouteUser } from "@/lib/route-auth";
+
+const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+interface NaverPeriodData {
+  period: string;
+  ratio: number;
+}
+
+interface NaverKeywordResult {
+  title: string;
+  keywords: string[];
+  data: NaverPeriodData[];
+}
+
+interface NaverTrendResponse {
+  startDate: string;
+  endDate: string;
+  timeUnit: string;
+  results: NaverKeywordResult[];
+}
+
+interface KeywordTrendItem {
+  keyword: string;
+  category: string | null;
+  thisWeekRatio: number;
+  lastWeekRatio: number;
+  changeRate: number;
+  data: NaverPeriodData[];
+  lastYearData: NaverPeriodData[];
+}
+
+function getDateRange(weeksBack: number, weeksSpan: number) {
+  const now = new Date();
+  const end = new Date(now);
+  end.setDate(end.getDate() - (weeksBack * 7));
+  const start = new Date(end);
+  start.setDate(start.getDate() - (weeksSpan * 7));
+
+  const fmt = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return { start: fmt(start), end: fmt(end) };
+}
+
+async function fetchNaverDatalab(
+  keywords: string[],
+  startDate: string,
+  endDate: string
+): Promise<NaverTrendResponse> {
+  const res = await fetch("https://openapi.naver.com/v1/datalab/search", {
+    method: "POST",
+    headers: {
+      "X-Naver-Client-Id": process.env.NAVER_CLIENT_ID!,
+      "X-Naver-Client-Secret": process.env.NAVER_CLIENT_SECRET!,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      startDate,
+      endDate,
+      timeUnit: "week",
+      keywordGroups: keywords.map((kw) => ({ groupName: kw, keywords: [kw] })),
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Naver DataLab API 오류 (${res.status}): ${text}`);
+  }
+  return res.json() as Promise<NaverTrendResponse>;
+}
+
+function chunk<T>(arr: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
+  return chunks;
+}
+
+export async function POST(request: Request) {
+  const { supabase, user, authUnavailable } = await requireRouteUser();
+  if (!user) return createRouteAuthErrorResponse(authUnavailable);
+
+  const body = await request.json().catch(() => ({})) as { withAi?: boolean };
+  const withAi = body.withAi !== false;
+
+  if (!process.env.NAVER_CLIENT_ID || !process.env.NAVER_CLIENT_SECRET) {
+    return Response.json(
+      { error: "네이버 DataLab API 키가 설정되지 않았습니다." },
+      { status: 500 }
+    );
+  }
+
+  // 키워드 풀 조회
+  const { data: keywordRows, error: kwError } = await supabase
+    .from("trend_keywords")
+    .select("keyword, category")
+    .order("keyword");
+
+  if (kwError) return Response.json({ error: kwError.message }, { status: 500 });
+  if (!keywordRows?.length) {
+    return Response.json({ error: "등록된 키워드가 없습니다." }, { status: 400 });
+  }
+
+  // 기간 설정: 최근 8주(올해) + 작년 동기 8주
+  const thisYear = getDateRange(0, 8);
+  const lastYear = (() => {
+    const fmt = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const s = new Date(thisYear.start);
+    const e = new Date(thisYear.end);
+    s.setFullYear(s.getFullYear() - 1);
+    e.setFullYear(e.getFullYear() - 1);
+    return { start: fmt(s), end: fmt(e) };
+  })();
+
+  const keywords = keywordRows.map((r) => r.keyword);
+  const batches = chunk(keywords, 5);
+
+  // 올해 + 작년 병렬 배치 호출
+  const thisYearResultMap = new Map<string, NaverPeriodData[]>();
+  const lastYearResultMap = new Map<string, NaverPeriodData[]>();
+
+  try {
+    const thisYearBatches = await Promise.all(
+      batches.map((b) => fetchNaverDatalab(b, thisYear.start, thisYear.end))
+    );
+    const lastYearBatches = await Promise.all(
+      batches.map((b) => fetchNaverDatalab(b, lastYear.start, lastYear.end))
+    );
+
+    for (const res of thisYearBatches) {
+      for (const r of res.results) thisYearResultMap.set(r.title, r.data);
+    }
+    for (const res of lastYearBatches) {
+      for (const r of res.results) lastYearResultMap.set(r.title, r.data);
+    }
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return Response.json({ error: msg }, { status: 502 });
+  }
+
+  // 급상승률 계산 (이번 주 vs 지난 주)
+  const trendItems: KeywordTrendItem[] = keywordRows.map((row) => {
+    const data = thisYearResultMap.get(row.keyword) ?? [];
+    const lastYearData = lastYearResultMap.get(row.keyword) ?? [];
+    const sorted = [...data].sort((a, b) => a.period.localeCompare(b.period));
+    const len = sorted.length;
+    const thisWeekRatio = sorted[len - 1]?.ratio ?? 0;
+    const lastWeekRatio = sorted[len - 2]?.ratio ?? 0;
+    const changeRate =
+      lastWeekRatio > 0
+        ? Math.round(((thisWeekRatio - lastWeekRatio) / lastWeekRatio) * 100)
+        : 0;
+
+    return {
+      keyword: row.keyword,
+      category: row.category,
+      thisWeekRatio,
+      lastWeekRatio,
+      changeRate,
+      data: sorted,
+      lastYearData: [...lastYearData].sort((a, b) => a.period.localeCompare(b.period)),
+    };
+  });
+
+  const sorted = [...trendItems].sort((a, b) => b.changeRate - a.changeRate);
+  const top30 = sorted.slice(0, 30);
+
+  // AI 기획전 추천
+  let aiRecommendations = null;
+  if (withAi && process.env.ANTHROPIC_API_KEY) {
+    try {
+      const top10 = top30.slice(0, 10);
+      const today = new Date();
+      const nextMonday = new Date(today);
+      nextMonday.setDate(today.getDate() + (8 - today.getDay()) % 7 || 7);
+      const weekAfterMonday = new Date(nextMonday);
+      weekAfterMonday.setDate(nextMonday.getDate() + 7);
+      const fmtKr = (d: Date) =>
+        `${d.getMonth() + 1}월 ${d.getDate()}일`;
+
+      const keywordSummary = top10
+        .map((k) => `- ${k.keyword} (${k.category ?? "기타"}): 전주 대비 ${k.changeRate > 0 ? "+" : ""}${k.changeRate}%`)
+        .join("\n");
+
+      const prompt = `오늘은 ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일입니다.
+아동복 온라인 쇼핑몰 운영자입니다.
+
+이번 주 네이버 검색량 급상승 키워드 TOP 10:
+${keywordSummary}
+
+위 데이터를 바탕으로 다음 두 주의 쇼핑몰 기획전 주제를 각각 1개씩 추천해주세요.
+
+반드시 아래 JSON 형식으로만 응답하세요.
+{
+  "nextWeek": {
+    "period": "${fmtKr(nextMonday)} 주",
+    "title": "기획전 제목 (이모지 포함, 30자 이내)",
+    "keywords": ["핵심키워드1", "핵심키워드2", "핵심키워드3"],
+    "rationale": "추천 이유 (50자 이내)"
+  },
+  "weekAfter": {
+    "period": "${fmtKr(weekAfterMonday)} 주",
+    "title": "기획전 제목 (이모지 포함, 30자 이내)",
+    "keywords": ["핵심키워드1", "핵심키워드2", "핵심키워드3"],
+    "rationale": "추천 이유 (50자 이내)"
+  }
+}`;
+
+      const aiRes = await anthropic.messages.create({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1024,
+        messages: [{ role: "user", content: prompt }],
+      });
+
+      const raw = aiRes.content.find((b) => b.type === "text")?.text ?? "";
+      const jsonMatch = raw.match(/```(?:json)?\s*([\s\S]*?)```/) ?? [null, raw];
+      aiRecommendations = JSON.parse((jsonMatch[1] ?? raw).trim());
+    } catch {
+      // AI 실패해도 트렌드 데이터는 반환
+    }
+  }
+
+  return Response.json({
+    top30,
+    allKeywords: trendItems,
+    period: thisYear,
+    lastYearPeriod: lastYear,
+    aiRecommendations,
+  });
+}
