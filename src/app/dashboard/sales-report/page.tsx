@@ -46,6 +46,10 @@ interface CatStat {
   main: string; qty: number; total: number; tagTotal: number; priceRate: number; pct: number;
   subs: { sub: string; qty: number; total: number; pct: number }[];
 }
+interface SubSubEntry { name: string; saleAmount: number; qty: number }
+interface SubCatEntry { sub: string; saleAmount: number; qty: number; subSubs: SubSubEntry[] }
+interface MainCatEntry { main: string; saleAmount: number; qty: number; subs: SubCatEntry[] }
+interface WeekCatStat { label: string; categories: MainCatEntry[] }
 interface ChannelStat {
   name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number; pct: number;
   "1R": SumStat; "2R": SumStat;
@@ -58,6 +62,7 @@ interface ViewData {
   topProducts2R: Product[];
   categoryStats: CatStat[];
   channelBreakdown: ChannelStat[];
+  weeklyCategories: WeekCatStat[];
   roundSummary: { "1R": SumStat; "2R": SumStat };
 }
 interface DashData {
@@ -163,14 +168,86 @@ export default function SalesReportPage() {
   }
 
   const vd = data.views[view];
-  const { weeks, months, topProducts1R, topProducts2R, categoryStats, channelBreakdown, roundSummary } = vd;
+  const { weeks, months, topProducts1R, topProducts2R, categoryStats, channelBreakdown, weeklyCategories, roundSummary } = vd;
   const pieData = categoryStats.slice(0, 9).map((c) => ({ name: c.main, value: c.total, pct: c.pct }));
   const latestWeek = weeks[weeks.length - 1];
+  const prevWeek = weeks[weeks.length - 2];
   const latestMonth = months[months.length - 1];
   const totalSale = weeks.reduce((s, w) => s + w.saleAmount, 0);
 
   // 주차별 차트: 데이터 수에 따라 너비 조정
   const weekChartWidth = Math.max(700, weeks.length * 58);
+
+  // 전주 대비 카테고리 비교 계산
+  const currWkCat = weeklyCategories[weeklyCategories.length - 1];
+  const prevWkCat = weeklyCategories[weeklyCategories.length - 2];
+
+  const currCatMap = new Map<string, MainCatEntry>(currWkCat?.categories.map((c) => [c.main, c]) ?? []);
+  const prevCatMap = new Map<string, MainCatEntry>(prevWkCat?.categories.map((c) => [c.main, c]) ?? []);
+  const allCatKeys = new Set([...currCatMap.keys(), ...prevCatMap.keys()]);
+
+  const catDiffs = [...allCatKeys]
+    .map((main) => {
+      const curr = currCatMap.get(main)?.saleAmount ?? 0;
+      const prev = prevCatMap.get(main)?.saleAmount ?? 0;
+      const diff = curr - prev;
+      const diffPct = prev > 0 ? (diff / prev) * 100 : curr > 0 ? 100 : 0;
+      return { main, curr, prev, diff, diffPct, entry: currCatMap.get(main), prevEntry: prevCatMap.get(main) };
+    })
+    .sort((a, b) => a.diff - b.diff); // 낙폭 큰 순
+
+  const droppedCats = catDiffs.filter((c) => c.diff < 0);
+  const risingCats = catDiffs.filter((c) => c.diff > 0);
+
+  const overallDiff = prevWeek ? (latestWeek?.saleAmount ?? 0) - prevWeek.saleAmount : 0;
+  const overallDiffPct = prevWeek && prevWeek.saleAmount > 0
+    ? (overallDiff / prevWeek.saleAmount) * 100 : 0;
+
+  // 분석 문구 생성
+  function buildAnalysisText() {
+    if (!latestWeek || !prevWeek || !currWkCat) return "";
+    const trendWord = overallDiff >= 0 ? "상승" : "하락";
+    const lines: string[] = [];
+    lines.push(`【 ${currWkCat.label} 주간 분석 리포트 】`);
+    lines.push(`이번 주 실판매금액은 ${fmtMan(latestWeek.saleAmount)}원으로, 전주(${prevWkCat?.label ?? "이전 주"}) ${fmtMan(prevWeek.saleAmount)}원 대비 ${Math.abs(overallDiffPct).toFixed(1)}% ${trendWord}했습니다.`);
+    lines.push(`판가율은 ${latestWeek.priceRate.toFixed(1)}%(전주 ${prevWeek.priceRate.toFixed(1)}%), 판매수량은 ${latestWeek.qty.toLocaleString()}개(전주 ${prevWeek.qty.toLocaleString()}개)입니다.`);
+    lines.push("");
+
+    if (droppedCats.length === 0) {
+      lines.push("▲ 전 카테고리에서 전주 대비 매출이 유지되거나 상승했습니다.");
+    } else {
+      lines.push(`▼ 하락 카테고리 (${droppedCats.length}개)`);
+      droppedCats.forEach((cat) => {
+        lines.push(`\n• ${cat.main}: ${fmtMan(Math.abs(cat.diff))}원 감소 (${Math.abs(cat.diffPct).toFixed(1)}% 하락, 전주 ${fmtMan(cat.prev)}원 → 이번 주 ${fmtMan(cat.curr)}원)`);
+        if (cat.entry || cat.prevEntry) {
+          const currSubMap = new Map((cat.entry?.subs ?? []).map((s) => [s.sub, s]));
+          const prevSubMap = new Map((cat.prevEntry?.subs ?? []).map((s) => [s.sub, s]));
+          const allSubs = new Set([...currSubMap.keys(), ...prevSubMap.keys()]);
+          const subDiffs = [...allSubs]
+            .map((sub) => ({ sub, diff: (currSubMap.get(sub)?.saleAmount ?? 0) - (prevSubMap.get(sub)?.saleAmount ?? 0), currSubs: currSubMap.get(sub) }))
+            .sort((a, b) => a.diff - b.diff);
+          const downSubs = subDiffs.filter((s) => s.diff < 0);
+          const upSubs = subDiffs.filter((s) => s.diff > 0);
+          if (downSubs.length > 0) {
+            lines.push(`  ↓ 중분류 하락: ${downSubs.slice(0, 4).map((s) => {
+              const sub2Down = (s.currSubs?.subSubs ?? []).slice(0, 2).map((ss) => ss.name).join(", ");
+              return `${s.sub}(${fmtMan(Math.abs(s.diff))}원↓${sub2Down ? `, 소분류: ${sub2Down}` : ""})`;
+            }).join(" / ")}`);
+          }
+          if (upSubs.length > 0) {
+            lines.push(`  ↑ 중분류 상승: ${upSubs.slice(0, 3).map((s) => `${s.sub}(+${fmtMan(s.diff)}원)`).join(" / ")}`);
+          }
+        }
+      });
+    }
+
+    if (risingCats.length > 0) {
+      lines.push("");
+      lines.push(`▲ 상승 카테고리 (${risingCats.length}개): ${risingCats.map((c) => `${c.main}(+${fmtMan(c.diff)}원, +${c.diffPct.toFixed(1)}%)`).join(", ")}`);
+    }
+    return lines.join("\n");
+  }
+  const analysisText = buildAnalysisText();
 
   return (
     <PageShell>
@@ -203,6 +280,141 @@ export default function SalesReportPage() {
                 <StatCard label="누적 실판매" value={`${fmtMan(totalSale)}원`}
                   description="전체 기간 합계" icon={TrendingUp} />
               </StatsGrid>
+            </>
+          )}
+
+          {/* 전주 대비 매출 흐름 */}
+          {prevWeek && (
+            <>
+              <SectionIntro title={`전주 대비 매출 흐름 — ${currWkCat?.label ?? ""} vs ${prevWkCat?.label ?? ""}`} className="mt-6 mb-3" />
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {[
+                  { label: "실판매금액 변동", curr: latestWeek!.saleAmount, prev: prevWeek.saleAmount, fmt: fmtMan, unit: "원" },
+                  { label: "판가율 변동", curr: latestWeek!.priceRate, prev: prevWeek.priceRate, fmt: (v: number) => v.toFixed(1), unit: "%" },
+                  { label: "수량 변동", curr: latestWeek!.qty, prev: prevWeek.qty, fmt: (v: number) => v.toLocaleString(), unit: "개" },
+                  { label: "TAG금액 변동", curr: latestWeek!.tagAmount, prev: prevWeek.tagAmount, fmt: fmtMan, unit: "원" },
+                ].map(({ label, curr, prev, fmt: f, unit }) => {
+                  const d = curr - prev;
+                  const pct = prev > 0 ? (d / prev) * 100 : 0;
+                  const up = d >= 0;
+                  return (
+                    <Card key={label}>
+                      <CardContent className="pt-4">
+                        <p className="text-xs text-muted-foreground mb-1">{label}</p>
+                        <p className="font-semibold text-sm">{f(curr)}{unit}</p>
+                        <div className={cn("flex items-center gap-1 mt-1 text-xs font-medium", up ? "text-emerald-600" : "text-red-500")}>
+                          {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                          {up ? "+" : ""}{f(d)}{unit} ({up ? "+" : ""}{pct.toFixed(1)}%)
+                        </div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">전주 {f(prev)}{unit}</p>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {/* 카테고리별 전주 대비 비교 */}
+              <SectionIntro title="카테고리별 전주 대비" className="mt-6 mb-3" />
+              <Card>
+                <CardContent className="pt-4 overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-muted-foreground text-xs">
+                        <th className="text-left py-2 pr-3">대분류</th>
+                        <th className="text-right py-2 pr-3">이번 주</th>
+                        <th className="text-right py-2 pr-3">전주</th>
+                        <th className="text-right py-2 pr-3">변동액</th>
+                        <th className="text-right py-2">변동률</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {catDiffs.map(({ main, curr, prev, diff, diffPct }) => (
+                        <tr key={main} className="border-b last:border-0 hover:bg-muted/20">
+                          <td className="py-2 pr-3 font-medium text-sm">{main || "미분류"}</td>
+                          <td className="py-2 pr-3 text-right text-sm">{fmtMan(curr)}원</td>
+                          <td className="py-2 pr-3 text-right text-sm text-muted-foreground">{fmtMan(prev)}원</td>
+                          <td className={cn("py-2 pr-3 text-right text-sm font-medium", diff >= 0 ? "text-emerald-600" : "text-red-500")}>
+                            {diff >= 0 ? "+" : ""}{fmtMan(diff)}원
+                          </td>
+                          <td className="py-2 text-right">
+                            <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded",
+                              diff >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
+                              {diff >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                              {diff >= 0 ? "+" : ""}{diffPct.toFixed(1)}%
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </CardContent>
+              </Card>
+
+              {/* 하락 카테고리 심층분석 */}
+              {droppedCats.length > 0 && (
+                <>
+                  <SectionIntro title="하락 카테고리 심층분석" className="mt-6 mb-3" />
+                  <div className="space-y-3">
+                    {droppedCats.map((cat) => {
+                      const currSubMap = new Map((cat.entry?.subs ?? []).map((s) => [s.sub, s]));
+                      const prevSubMap = new Map((cat.prevEntry?.subs ?? []).map((s) => [s.sub, s]));
+                      const allSubs = new Set([...currSubMap.keys(), ...prevSubMap.keys()]);
+                      const subDiffs = [...allSubs]
+                        .map((sub) => {
+                          const c = currSubMap.get(sub);
+                          const p = prevSubMap.get(sub);
+                          const cAmt = c?.saleAmount ?? 0;
+                          const pAmt = p?.saleAmount ?? 0;
+                          const d = cAmt - pAmt;
+                          return { sub, curr: cAmt, prev: pAmt, diff: d, diffPct: pAmt > 0 ? (d / pAmt) * 100 : 0, subSubs: c?.subSubs ?? [] };
+                        })
+                        .sort((a, b) => a.diff - b.diff);
+                      return (
+                        <Card key={cat.main} className="border-red-100">
+                          <CardHeader className="pb-2 pt-4">
+                            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                              <TrendingDown className="w-4 h-4 text-red-500" />
+                              {cat.main}
+                              <span className="text-red-500 font-normal text-xs ml-1">
+                                {fmtMan(Math.abs(cat.diff))}원 감소 ({Math.abs(cat.diffPct).toFixed(1)}%↓)
+                              </span>
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent className="overflow-x-auto pb-4">
+                            <table className="w-full text-xs">
+                              <thead>
+                                <tr className="border-b text-muted-foreground">
+                                  <th className="text-left py-1.5 pr-2">중분류</th>
+                                  <th className="text-left py-1.5 pr-2">소분류 (상위)</th>
+                                  <th className="text-right py-1.5 pr-2">이번 주</th>
+                                  <th className="text-right py-1.5 pr-2">전주</th>
+                                  <th className="text-right py-1.5">변동</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {subDiffs.map(({ sub, curr, prev, diff, diffPct, subSubs }) => (
+                                  <tr key={sub} className="border-b last:border-0 hover:bg-muted/20">
+                                    <td className="py-1.5 pr-2 font-medium">{sub || "미분류"}</td>
+                                    <td className="py-1.5 pr-2 text-muted-foreground max-w-[140px] truncate">
+                                      {subSubs.slice(0, 3).map((ss) => ss.name).filter(Boolean).join(", ") || "—"}
+                                    </td>
+                                    <td className="py-1.5 pr-2 text-right">{fmtMan(curr)}원</td>
+                                    <td className="py-1.5 pr-2 text-right text-muted-foreground">{fmtMan(prev)}원</td>
+                                    <td className={cn("py-1.5 text-right font-semibold", diff >= 0 ? "text-emerald-600" : "text-red-500")}>
+                                      {diff >= 0 ? "+" : ""}{fmtMan(diff)}원
+                                      <span className="text-[10px] ml-0.5 opacity-80">({diffPct >= 0 ? "+" : ""}{diffPct.toFixed(0)}%)</span>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </>
           )}
 
@@ -593,6 +805,20 @@ export default function SalesReportPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* ─── 주간 분석 리포트 (주차별 모드, 전주 데이터 있을 때) ─── */}
+      {mode === "주차별" && prevWeek && analysisText && (
+        <>
+          <SectionIntro title="📋 주간 분석 리포트" className="mt-6 mb-3" />
+          <Card className="border-primary/20 bg-primary/5">
+            <CardContent className="pt-5 pb-5">
+              <pre className="whitespace-pre-wrap text-sm leading-relaxed font-sans text-foreground">
+                {analysisText}
+              </pre>
+            </CardContent>
+          </Card>
+        </>
+      )}
     </PageShell>
   );
 }

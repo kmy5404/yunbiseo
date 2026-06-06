@@ -16,6 +16,7 @@ interface SaleRow {
   roundLabel: RoundLabel;
   mainCategory: string;
   subCategory: string;
+  subCategory2: string; // 소분류
   qty: number;
   saleAmount: number;
   tagAmount: number; // 기준단가 × 판매량
@@ -87,6 +88,7 @@ function parseSaleRows(rows: string[][]): SaleRow[] {
   const iType = col("판매유형");
   const iMain = col("대분류");
   const iSub = col("중분류");
+  const iSub2 = col("소분류");
   const iQty = col("판매량");
   const iSale = col("실판매금액");
   const iBasePrice = col("기준단가"); // TAG단가 (기준단가 × 판매량 = TAG금액)
@@ -110,6 +112,7 @@ function parseSaleRows(rows: string[][]): SaleRow[] {
         roundLabel: classifyRound(r[iNormal] ?? "0"),
         mainCategory: r[iMain] ?? "",
         subCategory: r[iSub] ?? "",
+        subCategory2: r[iSub2] ?? "",
         qty,
         saleAmount: parseAmount(r[iSale]),
         tagAmount: parseAmount(r[iBasePrice]) * qty, // 기준단가 × 판매량
@@ -269,6 +272,57 @@ function computeViewData(
   const r1Sum = sumSales(rows.filter((r) => r.roundLabel === "1R"));
   const r2Sum = sumSales(rows.filter((r) => r.roundLabel === "2R"));
 
+  // 주차별 카테고리 집계 (대분류 → 중분류 → 소분류, 전주 대비 분석용)
+  const wkCatAccum = new Map<string, {
+    label: string;
+    cats: Map<string, {
+      saleAmount: number; qty: number;
+      subs: Map<string, {
+        saleAmount: number; qty: number;
+        sub2s: Map<string, { saleAmount: number; qty: number }>;
+      }>;
+    }>;
+  }>();
+
+  for (const r of rows) {
+    const sortKey = getWeekSortKey(r.date);
+    const label = r.weekLabel || getKoreanWeekLabel(r.date);
+    if (!wkCatAccum.has(sortKey)) wkCatAccum.set(sortKey, { label, cats: new Map() });
+    const wk = wkCatAccum.get(sortKey)!;
+
+    if (!wk.cats.has(r.mainCategory)) wk.cats.set(r.mainCategory, { saleAmount: 0, qty: 0, subs: new Map() });
+    const cat = wk.cats.get(r.mainCategory)!;
+    cat.saleAmount += r.saleAmount; cat.qty += r.qty;
+
+    if (!cat.subs.has(r.subCategory)) cat.subs.set(r.subCategory, { saleAmount: 0, qty: 0, sub2s: new Map() });
+    const sub = cat.subs.get(r.subCategory)!;
+    sub.saleAmount += r.saleAmount; sub.qty += r.qty;
+
+    if (!sub.sub2s.has(r.subCategory2)) sub.sub2s.set(r.subCategory2, { saleAmount: 0, qty: 0 });
+    const sub2 = sub.sub2s.get(r.subCategory2)!;
+    sub2.saleAmount += r.saleAmount; sub2.qty += r.qty;
+  }
+
+  const weeklyCategories = [...wkCatAccum.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, v]) => ({
+      label: v.label,
+      categories: [...v.cats.entries()]
+        .map(([main, c]) => ({
+          main, saleAmount: c.saleAmount, qty: c.qty,
+          subs: [...c.subs.entries()]
+            .map(([sub, s]) => ({
+              sub, saleAmount: s.saleAmount, qty: s.qty,
+              subSubs: [...s.sub2s.entries()]
+                .filter(([name]) => !!name)
+                .map(([name, ss]) => ({ name, saleAmount: ss.saleAmount, qty: ss.qty }))
+                .sort((a, b) => b.saleAmount - a.saleAmount),
+            }))
+            .sort((a, b) => b.saleAmount - a.saleAmount),
+        }))
+        .sort((a, b) => b.saleAmount - a.saleAmount),
+    }));
+
   return {
     weeks,
     months,
@@ -277,6 +331,7 @@ function computeViewData(
     topProducts2R,
     categoryStats,
     channelBreakdown,
+    weeklyCategories,
     roundSummary: {
       "1R": { ...r1Sum, priceRate: calcPriceRate(r1Sum.saleAmount, r1Sum.tagAmount) },
       "2R": { ...r2Sum, priceRate: calcPriceRate(r2Sum.saleAmount, r2Sum.tagAmount) },
