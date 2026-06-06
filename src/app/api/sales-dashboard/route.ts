@@ -277,6 +277,8 @@ function computeViewData(
     label: string;
     cats: Map<string, {
       saleAmount: number; qty: number;
+      r1Sale: number; r1Qty: number;
+      r2Sale: number; r2Qty: number;
       subs: Map<string, {
         saleAmount: number; qty: number;
         sub2s: Map<string, { saleAmount: number; qty: number }>;
@@ -290,9 +292,11 @@ function computeViewData(
     if (!wkCatAccum.has(sortKey)) wkCatAccum.set(sortKey, { label, cats: new Map() });
     const wk = wkCatAccum.get(sortKey)!;
 
-    if (!wk.cats.has(r.mainCategory)) wk.cats.set(r.mainCategory, { saleAmount: 0, qty: 0, subs: new Map() });
+    if (!wk.cats.has(r.mainCategory)) wk.cats.set(r.mainCategory, { saleAmount: 0, qty: 0, r1Sale: 0, r1Qty: 0, r2Sale: 0, r2Qty: 0, subs: new Map() });
     const cat = wk.cats.get(r.mainCategory)!;
     cat.saleAmount += r.saleAmount; cat.qty += r.qty;
+    if (r.roundLabel === "1R") { cat.r1Sale += r.saleAmount; cat.r1Qty += r.qty; }
+    else { cat.r2Sale += r.saleAmount; cat.r2Qty += r.qty; }
 
     if (!cat.subs.has(r.subCategory)) cat.subs.set(r.subCategory, { saleAmount: 0, qty: 0, sub2s: new Map() });
     const sub = cat.subs.get(r.subCategory)!;
@@ -310,6 +314,8 @@ function computeViewData(
       categories: [...v.cats.entries()]
         .map(([main, c]) => ({
           main, saleAmount: c.saleAmount, qty: c.qty,
+          r1: { saleAmount: c.r1Sale, qty: c.r1Qty },
+          r2: { saleAmount: c.r2Sale, qty: c.r2Qty },
           subs: [...c.subs.entries()]
             .map(([sub, s]) => ({
               sub, saleAmount: s.saleAmount, qty: s.qty,

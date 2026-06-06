@@ -48,7 +48,12 @@ interface CatStat {
 }
 interface SubSubEntry { name: string; saleAmount: number; qty: number }
 interface SubCatEntry { sub: string; saleAmount: number; qty: number; subSubs: SubSubEntry[] }
-interface MainCatEntry { main: string; saleAmount: number; qty: number; subs: SubCatEntry[] }
+interface MainCatEntry {
+  main: string; saleAmount: number; qty: number;
+  r1: { saleAmount: number; qty: number };
+  r2: { saleAmount: number; qty: number };
+  subs: SubCatEntry[];
+}
 interface WeekCatStat { label: string; categories: MainCatEntry[] }
 interface ChannelStat {
   name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number; pct: number;
@@ -188,11 +193,18 @@ export default function SalesReportPage() {
 
   const catDiffs = [...allCatKeys]
     .map((main) => {
-      const curr = currCatMap.get(main)?.saleAmount ?? 0;
-      const prev = prevCatMap.get(main)?.saleAmount ?? 0;
+      const ce = currCatMap.get(main);
+      const pe = prevCatMap.get(main);
+      const curr = ce?.saleAmount ?? 0;
+      const prev = pe?.saleAmount ?? 0;
       const diff = curr - prev;
       const diffPct = prev > 0 ? (diff / prev) * 100 : curr > 0 ? 100 : 0;
-      return { main, curr, prev, diff, diffPct, entry: currCatMap.get(main), prevEntry: prevCatMap.get(main) };
+      return {
+        main, curr, prev, diff, diffPct,
+        entry: ce, prevEntry: pe,
+        r1Curr: ce?.r1.saleAmount ?? 0, r1Prev: pe?.r1.saleAmount ?? 0,
+        r2Curr: ce?.r2.saleAmount ?? 0, r2Prev: pe?.r2.saleAmount ?? 0,
+      };
     })
     .sort((a, b) => a.diff - b.diff); // 낙폭 큰 순
 
@@ -328,36 +340,64 @@ export default function SalesReportPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {catDiffs.map(({ main, curr, prev, diff, diffPct }) => (
-                        <tr key={main} className="border-b last:border-0 hover:bg-muted/20">
-                          <td className="py-2 pr-3 font-medium text-sm">{main || "미분류"}</td>
-                          <td className="py-2 pr-3 text-right text-sm">{fmtMan(curr)}원</td>
-                          <td className="py-2 pr-3 text-right text-sm text-muted-foreground">{fmtMan(prev)}원</td>
-                          <td className={cn("py-2 pr-3 text-right text-sm font-medium", diff >= 0 ? "text-emerald-600" : "text-red-500")}>
-                            {diff >= 0 ? "+" : ""}{fmtMan(diff)}원
-                          </td>
-                          <td className="py-2 text-right">
-                            {(() => {
-                              const ach = prev > 0 ? (curr / prev) * 100 : curr > 0 ? null : 0;
-                              const over = ach === null || ach >= 100;
-                              return (
-                                <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded",
-                                  over ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
-                                  {over ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                                  {ach === null ? "신규" : `${ach.toFixed(1)}%`}
-                                </span>
-                              );
-                            })()}
-                          </td>
-                        </tr>
+                      {catDiffs.map(({ main, curr, prev, diff, r1Curr, r1Prev, r2Curr, r2Prev }) => (
+                        <>
+                          {/* 대분류 합계 행 */}
+                          <tr key={main} className="border-b bg-muted/10 font-medium">
+                            <td className="py-2 pr-3 text-sm">{main || "미분류"}</td>
+                            <td className="py-2 pr-3 text-right text-sm">{fmtMan(curr)}원</td>
+                            <td className="py-2 pr-3 text-right text-sm text-muted-foreground">{fmtMan(prev)}원</td>
+                            <td className={cn("py-2 pr-3 text-right text-sm font-medium", diff >= 0 ? "text-emerald-600" : "text-red-500")}>
+                              {diff >= 0 ? "+" : ""}{fmtMan(diff)}원
+                            </td>
+                            <td className="py-2 text-right">
+                              {(() => {
+                                const ach = prev > 0 ? (curr / prev) * 100 : curr > 0 ? null : 0;
+                                const over = ach === null || ach >= 100;
+                                return (
+                                  <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded",
+                                    over ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
+                                    {over ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                                    {ach === null ? "신규" : `${ach.toFixed(1)}%`}
+                                  </span>
+                                );
+                              })()}
+                            </td>
+                          </tr>
+                          {/* 1R / 2R 서브행 */}
+                          {([["1R", r1Curr, r1Prev], ["2R", r2Curr, r2Prev]] as [string, number, number][]).map(([label, c, p]) => {
+                            const d = c - p;
+                            const ach = p > 0 ? (c / p) * 100 : c > 0 ? null : 0;
+                            const over = ach === null || ach >= 100;
+                            return (
+                              <tr key={`${main}-${label}`} className="border-b last:border-0 text-xs text-muted-foreground hover:bg-muted/20">
+                                <td className="py-1.5 pr-3 pl-4 flex items-center gap-1">
+                                  <RoundBadge label={label} /><span>{label === "1R" ? "정상" : "이월"}</span>
+                                </td>
+                                <td className="py-1.5 pr-3 text-right">{fmtMan(c)}원</td>
+                                <td className="py-1.5 pr-3 text-right">{fmtMan(p)}원</td>
+                                <td className={cn("py-1.5 pr-3 text-right font-medium", d >= 0 ? "text-emerald-600" : "text-red-500")}>
+                                  {d >= 0 ? "+" : ""}{fmtMan(d)}원
+                                </td>
+                                <td className="py-1.5 text-right">
+                                  <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded",
+                                    over ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
+                                    {over ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                                    {ach === null ? "신규" : `${ach.toFixed(1)}%`}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </>
                       ))}
                     </tbody>
                   </table>
                 </CardContent>
               </Card>
 
-              {/* 하락 카테고리 심층분석 */}
-              {droppedCats.length > 0 && (
+              {/* 하락 카테고리 심층분석 — EC(자사몰) 탭 전용 */}
+              {droppedCats.length > 0 && view === "EC" && (
                 <>
                   <SectionIntro title="하락 카테고리 심층분석" className="mt-6 mb-3" />
                   <div className="space-y-3">
