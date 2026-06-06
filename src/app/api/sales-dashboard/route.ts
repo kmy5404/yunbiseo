@@ -21,12 +21,12 @@ interface SaleRow {
   tagAmount: number; // 기준단가 × 판매량
 }
 
-function classifyChannel(ch: string, type: string): Channel {
+// EC = 자사몰 (채널명 "정상판매"), EX = 외부 온라인채널 전체
+function classifyChannel(ch: string, _type: string): Channel {
   if (ch.includes("사내판매")) return "사내판매";
   if (ch.includes("폐쇄몰")) return "폐쇄몰";
   if (ch.includes("B2B")) return "B2B";
-  // 정상반품은 해당 EC 채널의 반품이므로 EC로 분류
-  if (type === "정상판매" || type === "정상반품") return "EC";
+  if (ch === "정상판매") return "EC";
   return "EX";
 }
 
@@ -215,10 +215,12 @@ function computeViewData(
     addRowR(v, r);
     chMap.set(r.channelName, v);
   }
+  const totalChSale = [...chMap.values()].reduce((s, v) => s + v.saleAmount, 0);
   const channelBreakdown = [...chMap.entries()]
     .map(([name, v]) => ({
       name, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
       priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
+      pct: totalChSale > 0 ? (v.saleAmount / totalChSale) * 100 : 0,
       "1R": toRound(v.r1), "2R": toRound(v.r2),
     }))
     .sort((a, b) => b.saleAmount - a.saleAmount);

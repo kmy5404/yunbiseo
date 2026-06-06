@@ -47,7 +47,7 @@ interface CatStat {
   subs: { sub: string; qty: number; total: number; pct: number }[];
 }
 interface ChannelStat {
-  name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number;
+  name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number; pct: number;
   "1R": SumStat; "2R": SumStat;
 }
 interface ViewData {
@@ -396,7 +396,8 @@ export default function SalesReportPage() {
                 <th className="text-right py-2 pr-3">실판매금액</th>
                 <th className="text-right py-2 pr-3">TAG금액</th>
                 <th className="text-right py-2 pr-3">판가율</th>
-                <th className="text-right py-2">수량</th>
+                <th className="text-right py-2 pr-3">수량</th>
+                <th className="text-right py-2">비중</th>
               </tr>
             </thead>
             <tbody>
@@ -409,8 +410,11 @@ export default function SalesReportPage() {
                     </td>
                     <td className="py-2 pr-3 text-right text-muted-foreground">{fmt(c.tagAmount)}원</td>
                     <td className="py-2 pr-3 text-right">{c.priceRate.toFixed(1)}%</td>
-                    <td className={`py-2 text-right text-muted-foreground ${c.qty < 0 ? "text-red-500" : ""}`}>
+                    <td className={`py-2 pr-3 text-right text-muted-foreground ${c.qty < 0 ? "text-red-500" : ""}`}>
                       {c.qty.toLocaleString()}
+                    </td>
+                    <td className="py-2 text-right">
+                      <Badge variant="outline">{c.pct.toFixed(1)}%</Badge>
                     </td>
                   </tr>
                   {(["1R", "2R"] as const).map((r) => (
@@ -421,7 +425,8 @@ export default function SalesReportPage() {
                       <td className="py-1.5 pr-3 text-right">{fmt(c[r].saleAmount)}원</td>
                       <td className="py-1.5 pr-3 text-right">{fmt(c[r].tagAmount)}원</td>
                       <td className="py-1.5 pr-3 text-right">{c[r].priceRate.toFixed(1)}%</td>
-                      <td className="py-1.5 text-right">{c[r].qty.toLocaleString()}</td>
+                      <td className="py-1.5 pr-3 text-right">{c[r].qty.toLocaleString()}</td>
+                      <td className="py-1.5" />
                     </tr>
                   ))}
                 </>
@@ -438,9 +443,10 @@ export default function SalesReportPage() {
                 <td className="py-2 pr-3 text-right">
                   {calcPriceRateDisplay(channelBreakdown)}
                 </td>
-                <td className="py-2 text-right text-muted-foreground">
+                <td className="py-2 pr-3 text-right text-muted-foreground">
                   {channelBreakdown.reduce((s, c) => s + c.qty, 0).toLocaleString()}
                 </td>
+                <td className="py-2 text-right">100%</td>
               </tr>
             </tbody>
           </table>
