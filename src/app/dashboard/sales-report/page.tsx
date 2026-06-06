@@ -31,10 +31,14 @@ function fmtMan(n: number) {
 }
 
 interface SumStat { qty: number; saleAmount: number; tagAmount: number; priceRate: number }
-interface WeekStat { label: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number }
+interface WeekStat {
+  label: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number;
+  "1R": SumStat; "2R": SumStat;
+}
 interface MonthStat {
   label: string; year: number; month: number;
   qty: number; saleAmount: number; tagAmount: number; priceRate: number;
+  "1R": SumStat; "2R": SumStat;
   target: number | null; achievement: number | null;
 }
 interface Product { code: string; name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number }
@@ -42,7 +46,10 @@ interface CatStat {
   main: string; qty: number; total: number; tagTotal: number; priceRate: number; pct: number;
   subs: { sub: string; qty: number; total: number; pct: number }[];
 }
-interface ChannelStat { name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number }
+interface ChannelStat {
+  name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number;
+  "1R": SumStat; "2R": SumStat;
+}
 interface ViewData {
   weeks: WeekStat[];
   months: MonthStat[];
@@ -210,8 +217,9 @@ export default function SalesReportPage() {
                     formatter={(v: unknown, name: unknown) => [`${fmt(Number(v))}원`, String(name)]}
                     labelFormatter={(l: unknown) => String(l)}
                   />
-                  <Bar dataKey="saleAmount" name="실판매금액" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="tagAmount" name="TAG금액" fill="#b48353" radius={[4, 4, 0, 0]} opacity={0.5} />
+                  <Legend />
+                  <Bar dataKey="1R.saleAmount" name="1R(이월)" stackId="a" fill="#4a9d9d" />
+                  <Bar dataKey="2R.saleAmount" name="2R(정상)" stackId="a" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </div>
             </CardContent>
@@ -221,9 +229,9 @@ export default function SalesReportPage() {
           <SectionIntro title="주차별 상세" className="mt-6 mb-3" />
           <Card>
             <CardContent className="pt-4 overflow-x-auto">
-              <div className="max-h-72 overflow-y-auto">
+              <div className="max-h-96 overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-background">
+                  <thead className="sticky top-0 bg-background z-10">
                     <tr className="border-b text-muted-foreground">
                       <th className="text-left py-2 pr-3 w-28">주차</th>
                       <th className="text-right py-2 pr-3">실판매금액</th>
@@ -234,21 +242,34 @@ export default function SalesReportPage() {
                   </thead>
                   <tbody>
                     {[...weeks].reverse().map((w) => (
-                      <tr key={w.label}
-                        className={cn("border-b last:border-0 hover:bg-muted/30",
-                          w.label === data.latestWeekLabel ? "bg-primary/5 font-medium" : ""
-                        )}>
-                        <td className="py-2 pr-3">
-                          {w.label}
-                          {w.label === data.latestWeekLabel && (
-                            <Badge variant="outline" className="ml-1 text-[10px] py-0">최신</Badge>
-                          )}
-                        </td>
-                        <td className="py-2 pr-3 text-right font-medium">{fmt(w.saleAmount)}원</td>
-                        <td className="py-2 pr-3 text-right text-muted-foreground">{fmt(w.tagAmount)}원</td>
-                        <td className="py-2 pr-3 text-right">{w.priceRate.toFixed(1)}%</td>
-                        <td className="py-2 text-right text-muted-foreground">{w.qty.toLocaleString()}</td>
-                      </tr>
+                      <>
+                        <tr key={w.label}
+                          className={cn("border-b font-medium",
+                            w.label === data.latestWeekLabel ? "bg-primary/5" : "bg-muted/10"
+                          )}>
+                          <td className="py-2 pr-3">
+                            {w.label}
+                            {w.label === data.latestWeekLabel && (
+                              <Badge variant="outline" className="ml-1 text-[10px] py-0">최신</Badge>
+                            )}
+                          </td>
+                          <td className="py-2 pr-3 text-right">{fmt(w.saleAmount)}원</td>
+                          <td className="py-2 pr-3 text-right text-muted-foreground">{fmt(w.tagAmount)}원</td>
+                          <td className="py-2 pr-3 text-right">{w.priceRate.toFixed(1)}%</td>
+                          <td className="py-2 text-right text-muted-foreground">{w.qty.toLocaleString()}</td>
+                        </tr>
+                        {(["1R", "2R"] as const).map((r) => (
+                          <tr key={`${w.label}-${r}`} className="border-b last:border-0 text-xs text-muted-foreground hover:bg-muted/20">
+                            <td className="py-1.5 pr-3 pl-4 flex items-center gap-1">
+                              <RoundBadge label={r} /><span>{r === "1R" ? "이월" : "정상"}</span>
+                            </td>
+                            <td className="py-1.5 pr-3 text-right">{fmt(w[r].saleAmount)}원</td>
+                            <td className="py-1.5 pr-3 text-right">{fmt(w[r].tagAmount)}원</td>
+                            <td className="py-1.5 pr-3 text-right">{w[r].priceRate.toFixed(1)}%</td>
+                            <td className="py-1.5 text-right">{w[r].qty.toLocaleString()}</td>
+                          </tr>
+                        ))}
+                      </>
                     ))}
                   </tbody>
                 </table>
@@ -295,8 +316,8 @@ export default function SalesReportPage() {
                     labelFormatter={(l: unknown) => String(l)}
                   />
                   <Legend />
-                  <Bar dataKey="saleAmount" name="실판매금액" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="tagAmount" name="TAG금액" fill="#b48353" radius={[4, 4, 0, 0]} opacity={0.5} />
+                  <Bar dataKey="1R.saleAmount" name="1R(이월)" stackId="a" fill="#4a9d9d" />
+                  <Bar dataKey="2R.saleAmount" name="2R(정상)" stackId="a" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -320,31 +341,42 @@ export default function SalesReportPage() {
                 </thead>
                 <tbody>
                   {months.map((m) => (
-                    <tr key={m.label} className="border-b last:border-0 hover:bg-muted/30">
-                      <td className="py-3 pr-3 font-medium">{m.label}</td>
-                      <td className="py-3 pr-3 text-right font-medium">{fmt(m.saleAmount)}원</td>
-                      <td className="py-3 pr-3 text-right text-muted-foreground">{fmt(m.tagAmount)}원</td>
-                      <td className="py-3 pr-3 text-right">{m.priceRate.toFixed(1)}%</td>
-                      <td className="py-3 pr-3 text-right text-muted-foreground">{m.qty.toLocaleString()}</td>
-                      <td className="py-3 pr-3 text-right text-muted-foreground">
-                        {m.target ? `${fmtMan(m.target)}원` : "—"}
-                      </td>
-                      <td className="py-3 text-right">
-                        {m.achievement != null ? (
-                          <div className="flex flex-col items-end gap-1">
-                            <Badge variant={m.achievement >= 100 ? "default" : "outline"}>
-                              {m.achievement.toFixed(1)}%
-                            </Badge>
-                            <div className="w-20">
-                              <ProgressBar
-                                pct={m.achievement}
-                                color={m.achievement >= 100 ? "bg-green-600" : "bg-primary"}
-                              />
+                    <>
+                      <tr key={m.label} className="border-b bg-muted/10 font-medium">
+                        <td className="py-2 pr-3">{m.label}</td>
+                        <td className="py-2 pr-3 text-right">{fmt(m.saleAmount)}원</td>
+                        <td className="py-2 pr-3 text-right text-muted-foreground">{fmt(m.tagAmount)}원</td>
+                        <td className="py-2 pr-3 text-right">{m.priceRate.toFixed(1)}%</td>
+                        <td className="py-2 pr-3 text-right text-muted-foreground">{m.qty.toLocaleString()}</td>
+                        <td className="py-2 pr-3 text-right text-muted-foreground">
+                          {m.target ? `${fmtMan(m.target)}원` : "—"}
+                        </td>
+                        <td className="py-2 text-right">
+                          {m.achievement != null ? (
+                            <div className="flex flex-col items-end gap-1">
+                              <Badge variant={m.achievement >= 100 ? "default" : "outline"}>
+                                {m.achievement.toFixed(1)}%
+                              </Badge>
+                              <div className="w-20">
+                                <ProgressBar pct={m.achievement} color={m.achievement >= 100 ? "bg-green-600" : "bg-primary"} />
+                              </div>
                             </div>
-                          </div>
-                        ) : "—"}
-                      </td>
-                    </tr>
+                          ) : "—"}
+                        </td>
+                      </tr>
+                      {(["1R", "2R"] as const).map((r) => (
+                        <tr key={`${m.label}-${r}`} className="border-b last:border-0 text-xs text-muted-foreground hover:bg-muted/20">
+                          <td className="py-1.5 pr-3 pl-4 flex items-center gap-1">
+                            <RoundBadge label={r} /><span>{r === "1R" ? "이월" : "정상"}</span>
+                          </td>
+                          <td className="py-1.5 pr-3 text-right">{fmt(m[r].saleAmount)}원</td>
+                          <td className="py-1.5 pr-3 text-right">{fmt(m[r].tagAmount)}원</td>
+                          <td className="py-1.5 pr-3 text-right">{m[r].priceRate.toFixed(1)}%</td>
+                          <td className="py-1.5 pr-3 text-right">{m[r].qty.toLocaleString()}</td>
+                          <td className="py-1.5 pr-3" /><td className="py-1.5" />
+                        </tr>
+                      ))}
+                    </>
                   ))}
                 </tbody>
               </table>
@@ -369,17 +401,30 @@ export default function SalesReportPage() {
             </thead>
             <tbody>
               {channelBreakdown.map((c) => (
-                <tr key={c.name} className="border-b last:border-0 hover:bg-muted/30">
-                  <td className="py-2 pr-3 font-medium">{c.name}</td>
-                  <td className={`py-2 pr-3 text-right font-medium ${c.saleAmount < 0 ? "text-red-500" : ""}`}>
-                    {fmt(c.saleAmount)}원
-                  </td>
-                  <td className="py-2 pr-3 text-right text-muted-foreground">{fmt(c.tagAmount)}원</td>
-                  <td className="py-2 pr-3 text-right">{c.priceRate.toFixed(1)}%</td>
-                  <td className={`py-2 text-right text-muted-foreground ${c.qty < 0 ? "text-red-500" : ""}`}>
-                    {c.qty.toLocaleString()}
-                  </td>
-                </tr>
+                <>
+                  <tr key={c.name} className="border-b bg-muted/10 font-medium">
+                    <td className="py-2 pr-3">{c.name}</td>
+                    <td className={`py-2 pr-3 text-right ${c.saleAmount < 0 ? "text-red-500" : ""}`}>
+                      {fmt(c.saleAmount)}원
+                    </td>
+                    <td className="py-2 pr-3 text-right text-muted-foreground">{fmt(c.tagAmount)}원</td>
+                    <td className="py-2 pr-3 text-right">{c.priceRate.toFixed(1)}%</td>
+                    <td className={`py-2 text-right text-muted-foreground ${c.qty < 0 ? "text-red-500" : ""}`}>
+                      {c.qty.toLocaleString()}
+                    </td>
+                  </tr>
+                  {(["1R", "2R"] as const).map((r) => (
+                    <tr key={`${c.name}-${r}`} className="border-b text-xs text-muted-foreground hover:bg-muted/20">
+                      <td className="py-1.5 pr-3 pl-4 flex items-center gap-1">
+                        <RoundBadge label={r} /><span>{r === "1R" ? "이월" : "정상"}</span>
+                      </td>
+                      <td className="py-1.5 pr-3 text-right">{fmt(c[r].saleAmount)}원</td>
+                      <td className="py-1.5 pr-3 text-right">{fmt(c[r].tagAmount)}원</td>
+                      <td className="py-1.5 pr-3 text-right">{c[r].priceRate.toFixed(1)}%</td>
+                      <td className="py-1.5 text-right">{c[r].qty.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </>
               ))}
               {/* 합계 행 */}
               <tr className="border-t-2 bg-muted/30 font-semibold">

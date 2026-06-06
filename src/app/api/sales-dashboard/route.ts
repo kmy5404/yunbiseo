@@ -150,45 +150,78 @@ async function readTargets() {
   return result;
 }
 
+type Agg = { qty: number; saleAmount: number; tagAmount: number };
+type AggR = Agg & { r1: Agg; r2: Agg };
+
+function emptyAgg(): Agg { return { qty: 0, saleAmount: 0, tagAmount: 0 }; }
+function emptyAggR(): AggR { return { qty: 0, saleAmount: 0, tagAmount: 0, r1: emptyAgg(), r2: emptyAgg() }; }
+function addRow(agg: Agg, r: SaleRow) { agg.qty += r.qty; agg.saleAmount += r.saleAmount; agg.tagAmount += r.tagAmount; }
+function addRowR(agg: AggR, r: SaleRow) {
+  addRow(agg, r);
+  addRow(r.roundLabel === "1R" ? agg.r1 : agg.r2, r);
+}
+function toRound(a: Agg) { return { ...a, priceRate: calcPriceRate(a.saleAmount, a.tagAmount) }; }
+
 function computeViewData(
   rows: SaleRow[],
   targets: Record<number, { bd: number; ec: number; ex: number }>,
   targetKey: "bd" | "ec" | "ex"
 ) {
-  // 주차별 집계 — 시트의 "주차" 컬럼값 우선, 없으면 날짜로 계산
-  const weekMap = new Map<string, { label: string; qty: number; saleAmount: number; tagAmount: number }>();
+  // 주차별 집계 (1R/2R 포함)
+  const weekMap = new Map<string, AggR & { label: string }>();
   for (const r of rows) {
     const sortKey = getWeekSortKey(r.date);
     const label = r.weekLabel || getKoreanWeekLabel(r.date);
-    const w = weekMap.get(sortKey) ?? { label, qty: 0, saleAmount: 0, tagAmount: 0 };
-    w.qty += r.qty; w.saleAmount += r.saleAmount; w.tagAmount += r.tagAmount;
+    const w = weekMap.get(sortKey) ?? { label, ...emptyAggR() };
+    addRowR(w, r);
     weekMap.set(sortKey, w);
   }
   const weeks = [...weekMap.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, v]) => ({ ...v, priceRate: calcPriceRate(v.saleAmount, v.tagAmount) }));
+    .map(([, v]) => ({
+      label: v.label, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
+      priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
+      "1R": toRound(v.r1), "2R": toRound(v.r2),
+    }));
 
-  // 월별 집계
-  const monthMap = new Map<string, { label: string; year: number; month: number; qty: number; saleAmount: number; tagAmount: number }>();
+  // 월별 집계 (1R/2R 포함)
+  const monthMap = new Map<string, AggR & { label: string; year: number; month: number }>();
   for (const r of rows) {
     const year = r.date.getFullYear();
     const month = r.date.getMonth() + 1;
     const sortKey = `${year}-${String(month).padStart(2, "0")}`;
-    const m = monthMap.get(sortKey) ?? { label: `${month}월`, year, month, qty: 0, saleAmount: 0, tagAmount: 0 };
-    m.qty += r.qty; m.saleAmount += r.saleAmount; m.tagAmount += r.tagAmount;
+    const m = monthMap.get(sortKey) ?? { label: `${month}월`, year, month, ...emptyAggR() };
+    addRowR(m, r);
     monthMap.set(sortKey, m);
   }
   const months = [...monthMap.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, v]) => ({
-      ...v,
+      label: v.label, year: v.year, month: v.month,
+      qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
       priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
+      "1R": toRound(v.r1), "2R": toRound(v.r2),
       target: targets[v.month]?.[targetKey] ?? null,
       achievement:
         (targets[v.month]?.[targetKey] ?? 0) > 0
           ? (v.saleAmount / targets[v.month][targetKey]) * 100
           : null,
     }));
+
+  // 판매채널별 집계 (1R/2R 포함)
+  const chMap = new Map<string, AggR>();
+  for (const r of rows) {
+    const v = chMap.get(r.channelName) ?? emptyAggR();
+    addRowR(v, r);
+    chMap.set(r.channelName, v);
+  }
+  const channelBreakdown = [...chMap.entries()]
+    .map(([name, v]) => ({
+      name, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
+      priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
+      "1R": toRound(v.r1), "2R": toRound(v.r2),
+    }))
+    .sort((a, b) => b.saleAmount - a.saleAmount);
 
   // 상위 10개 상품 (전체 기간)
   const productMap = new Map<string, { name: string; qty: number; saleAmount: number; tagAmount: number }>();
@@ -225,20 +258,9 @@ function computeViewData(
     }))
     .sort((a, b) => b.total - a.total);
 
-  // 1R / 2R 합계 (전체 기간)
+  // 1R / 2R 전체 합계
   const r1Sum = sumSales(rows.filter((r) => r.roundLabel === "1R"));
   const r2Sum = sumSales(rows.filter((r) => r.roundLabel === "2R"));
-
-  // 판매채널별 집계 (원본 채널명 기준)
-  const chMap = new Map<string, { qty: number; saleAmount: number; tagAmount: number }>();
-  for (const r of rows) {
-    const v = chMap.get(r.channelName) ?? { qty: 0, saleAmount: 0, tagAmount: 0 };
-    v.qty += r.qty; v.saleAmount += r.saleAmount; v.tagAmount += r.tagAmount;
-    chMap.set(r.channelName, v);
-  }
-  const channelBreakdown = [...chMap.entries()]
-    .map(([name, v]) => ({ name, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount, priceRate: calcPriceRate(v.saleAmount, v.tagAmount) }))
-    .sort((a, b) => b.saleAmount - a.saleAmount);
 
   return {
     weeks,
