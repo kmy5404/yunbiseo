@@ -9,6 +9,7 @@ interface SaleRow {
   styleCode: string;
   productName: string;
   date: Date;
+  weekLabel: string; // 시트의 "주차" 컬럼값 ("5월4주차" 형식)
   channel: Channel;
   season: Season;
   roundLabel: RoundLabel;
@@ -16,7 +17,7 @@ interface SaleRow {
   subCategory: string;
   qty: number;
   saleAmount: number;
-  tagAmount: number;
+  tagAmount: number; // 기준단가 × 판매량
 }
 
 function classifyChannel(ch: string, type: string): Channel {
@@ -79,14 +80,14 @@ function parseSaleRows(rows: string[][]): SaleRow[] {
   const iCode = col("품번");
   const iName = col("상품명");
   const iDate = col("판매일자");
+  const iWeek = col("주차");       // "5월4주차" 형식 레이블
   const iCh = col("판매채널");
   const iType = col("판매유형");
   const iMain = col("대분류");
   const iSub = col("중분류");
   const iQty = col("판매량");
   const iSale = col("실판매금액");
-  // "TAG 금액" 또는 "TAG금액" 컬럼명 모두 허용
-  const iTag = col("TAG 금액") !== -1 ? col("TAG 금액") : col("TAG금액");
+  const iBasePrice = col("기준단가"); // TAG단가 (기준단가 × 판매량 = TAG금액)
   const iNormal = col("정상/이월");
 
   return data
@@ -94,18 +95,20 @@ function parseSaleRows(rows: string[][]): SaleRow[] {
       const date = parseDate(r[iDate]);
       if (!date) return null;
       const 품번 = r[iCode] ?? "";
+      const qty = Number(r[iQty]) || 0;
       return {
         styleCode: 품번.slice(0, 10),
         productName: r[iName] ?? "",
         date,
+        weekLabel: r[iWeek] ?? "",
         channel: classifyChannel(r[iCh] ?? "", r[iType] ?? ""),
         season: classifySeason(품번),
         roundLabel: classifyRound(r[iNormal] ?? "0"),
         mainCategory: r[iMain] ?? "",
         subCategory: r[iSub] ?? "",
-        qty: Number(r[iQty]) || 0,
+        qty,
         saleAmount: parseAmount(r[iSale]),
-        tagAmount: parseAmount(r[iTag]),
+        tagAmount: parseAmount(r[iBasePrice]) * qty, // 기준단가 × 판매량
       } as SaleRow;
     })
     .filter(Boolean) as SaleRow[];
@@ -148,11 +151,11 @@ function computeViewData(
   targets: Record<number, { bd: number; ec: number; ex: number }>,
   targetKey: "bd" | "ec" | "ex"
 ) {
-  // 주차별 집계
+  // 주차별 집계 — 시트의 "주차" 컬럼값 우선, 없으면 날짜로 계산
   const weekMap = new Map<string, { label: string; qty: number; saleAmount: number; tagAmount: number }>();
   for (const r of rows) {
     const sortKey = getWeekSortKey(r.date);
-    const label = getKoreanWeekLabel(r.date);
+    const label = r.weekLabel || getKoreanWeekLabel(r.date);
     const w = weekMap.get(sortKey) ?? { label, qty: 0, saleAmount: 0, tagAmount: 0 };
     w.qty += r.qty; w.saleAmount += r.saleAmount; w.tagAmount += r.tagAmount;
     weekMap.set(sortKey, w);
@@ -242,6 +245,9 @@ export async function GET() {
 
     const sortedRows = [...rows].sort((a, b) => a.date.getTime() - b.date.getTime());
     const latestDate = rows.reduce((max, r) => (r.date > max ? r.date : max), new Date(0));
+    // 최신 주차 레이블: 가장 최근 행의 "주차" 컬럼값 사용
+    const latestRow = rows.find((r) => r.date.getTime() === latestDate.getTime());
+    const latestWeekLabel = latestRow?.weekLabel || getKoreanWeekLabel(latestDate);
 
     const ecRows = rows.filter((r) => r.channel === "EC");
     const exRows = rows.filter((r) => r.channel === "EX");
@@ -251,7 +257,7 @@ export async function GET() {
         from: sortedRows[0]?.date.toISOString().slice(0, 10) ?? null,
         to: latestDate.toISOString().slice(0, 10),
       },
-      latestWeekLabel: getKoreanWeekLabel(latestDate),
+      latestWeekLabel,
       views: {
         전체: computeViewData(rows, targets, "bd"),
         EC: computeViewData(ecRows, targets, "ec"),
