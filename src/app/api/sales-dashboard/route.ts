@@ -119,8 +119,8 @@ function parseSaleRows(rows: string[][]): SaleRow[] {
         subCategory: r[iSub] ?? "",
         subCategory2: r[iSub2] ?? "",
         qty,
-        saleAmount: parseAmount(r[iSale]),
-        tagAmount: parseAmount(r[iBasePrice]) * qty, // 기준단가 × 판매량
+        saleAmount: parseAmount(r[iSale]) / 1.1,           // V- 부가세 제외
+        tagAmount: (parseAmount(r[iBasePrice]) * qty) / 1.1, // V- 부가세 제외
       } as SaleRow;
     })
     .filter(Boolean) as SaleRow[];
