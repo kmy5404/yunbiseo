@@ -142,6 +142,15 @@ export async function POST(request: Request) {
   const withAi = body.withAi !== false;
   const forceRefresh = body.forceRefresh === true;
 
+  // 이번 주 월요일 (불완전한 현재 주 판별에 사용)
+  const currentWeekMonday = (() => {
+    const d = new Date();
+    const day = d.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+
   if (!process.env.NAVER_CLIENT_ID || !process.env.NAVER_CLIENT_SECRET) {
     return Response.json(
       { error: "네이버 DataLab API 키가 설정되지 않았습니다." },
@@ -160,9 +169,16 @@ export async function POST(request: Request) {
 
     if (cacheRow) {
       const ageHours = (Date.now() - new Date(cacheRow.cached_at).getTime()) / 1000 / 3600;
-      if (ageHours < CACHE_TTL_HOURS) {
+      // 캐시가 유효하고 같은 주에 생성된 경우만 사용 (주가 바뀌면 재계산)
+      const cacheWeekMonday = (() => {
+        const d = new Date(cacheRow.cached_at);
+        const day = d.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      })();
+      if (ageHours < CACHE_TTL_HOURS && cacheWeekMonday === currentWeekMonday) {
         const cached = cacheRow.data as Record<string, unknown>;
-        // AI 추천은 캐시하지 않고 요청 시마다 생성
         return Response.json({ ...cached, cachedAt: cacheRow.cached_at, fromCache: true, aiRecommendations: null });
       }
     }
@@ -213,14 +229,20 @@ export async function POST(request: Request) {
     return Response.json({ error: msg }, { status: 502 });
   }
 
-  // 급상승률 계산 (이번 주 vs 지난 주)
   const trendItems: KeywordTrendItem[] = keywordRows.map((row) => {
     const data = thisYearResultMap.get(row.keyword) ?? [];
     const lastYearData = lastYearResultMap.get(row.keyword) ?? [];
     const sorted = [...data].sort((a, b) => a.period.localeCompare(b.period));
-    const len = sorted.length;
-    const thisWeekRatio = sorted[len - 1]?.ratio ?? 0;
-    const lastWeekRatio = sorted[len - 2]?.ratio ?? 0;
+
+    // 가장 최근 기간이 이번 주(불완전)이면 제외
+    const completedSorted =
+      sorted.length > 0 && sorted[sorted.length - 1].period >= currentWeekMonday
+        ? sorted.slice(0, -1)
+        : sorted;
+
+    const len = completedSorted.length;
+    const thisWeekRatio = completedSorted[len - 1]?.ratio ?? 0;
+    const lastWeekRatio = completedSorted[len - 2]?.ratio ?? 0;
     const changeRate =
       lastWeekRatio > 0
         ? Math.round(((thisWeekRatio - lastWeekRatio) / lastWeekRatio) * 100)
@@ -232,7 +254,7 @@ export async function POST(request: Request) {
       thisWeekRatio,
       lastWeekRatio,
       changeRate,
-      data: sorted,
+      data: completedSorted,
       lastYearData: [...lastYearData].sort((a, b) => a.period.localeCompare(b.period)),
     };
   });
