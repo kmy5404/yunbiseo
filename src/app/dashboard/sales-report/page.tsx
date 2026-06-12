@@ -31,7 +31,7 @@ function fmtMan(n: number) {
 }
 
 interface SumStat { qty: number; saleAmount: number; tagAmount: number; priceRate: number }
-interface YoyStat { lyAmount: number; lyQty: number; growthPct: number }
+interface YoyStat { lyAmount: number; lyQty: number; lyTagAmount: number; lyPriceRate: number; growthPct: number }
 interface WeekStat {
   label: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number;
   "1R": SumStat; "2R": SumStat;
@@ -337,57 +337,43 @@ export default function SalesReportPage() {
                 })}
               </div>
 
-              {/* YoY 전년 동주 비교 카드 */}
-              {latestWeek?.yoy && (
-                <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {/* 실판매금액 YoY */}
-                  {(() => {
-                    const yoy = latestWeek.yoy!;
-                    const up = yoy.growthPct >= 0;
-                    return (
-                      <Card className="border-indigo-100 bg-indigo-50/40">
-                        <CardContent className="pt-4">
-                          <p className="text-xs text-muted-foreground mb-0.5">YoY 실판매금액 성장률</p>
-                          <p className="font-semibold text-sm">{fmtMan(latestWeek.saleAmount)}원</p>
-                          <div className={cn("flex items-center gap-1 mt-1 text-xs font-bold", up ? "text-emerald-600" : "text-red-500")}>
-                            {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                            {up ? "+" : ""}{yoy.growthPct.toFixed(1)}% YoY
-                          </div>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">전년 동기 {fmtMan(yoy.lyAmount)}원</p>
-                        </CardContent>
-                      </Card>
-                    );
-                  })()}
-                  {/* 수량 YoY */}
-                  {(() => {
-                    const yoy = latestWeek.yoy!;
-                    const qtyDiff = latestWeek.qty - yoy.lyQty;
-                    const qtyPct = yoy.lyQty > 0 ? (qtyDiff / yoy.lyQty) * 100 : 0;
-                    const up = qtyDiff >= 0;
-                    return (
-                      <Card className="border-indigo-100 bg-indigo-50/40">
-                        <CardContent className="pt-4">
-                          <p className="text-xs text-muted-foreground mb-0.5">YoY 판매수량 증감</p>
-                          <p className="font-semibold text-sm">{latestWeek.qty.toLocaleString()}개</p>
-                          <div className={cn("flex items-center gap-1 mt-1 text-xs font-bold", up ? "text-emerald-600" : "text-red-500")}>
-                            {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                            {up ? "+" : ""}{qtyDiff.toLocaleString()}개 ({up ? "+" : ""}{qtyPct.toFixed(1)}%)
-                          </div>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">전년 동기 {yoy.lyQty.toLocaleString()}개</p>
-                        </CardContent>
-                      </Card>
-                    );
-                  })()}
-                  {/* 전체 누적 YoY 안내 */}
-                  <Card className="border-indigo-100 bg-indigo-50/40">
-                    <CardContent className="pt-4">
-                      <p className="text-xs text-muted-foreground mb-0.5">전년 동기 비교 기준</p>
-                      <p className="font-semibold text-sm text-indigo-700">{currWkCat?.label ?? ""}</p>
-                      <p className="text-[10px] text-muted-foreground mt-1">주차 레이블(예: 5월4주차)로 전년 동주 데이터를 매칭합니다.</p>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
+              {/* 작년 동기 대비 4카드 */}
+              {latestWeek?.yoy && (() => {
+                const yoy = latestWeek.yoy!;
+                return (
+                  <>
+                    <SectionIntro
+                      title={`작년 동기 대비 — ${currWkCat?.label ?? ""} YoY`}
+                      className="mt-5 mb-3"
+                    />
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {[
+                        { label: "실판매금액 성장률", curr: latestWeek.saleAmount, prev: yoy.lyAmount, fmt: fmtMan, unit: "원" },
+                        { label: "판가율 변동", curr: latestWeek.priceRate, prev: yoy.lyPriceRate, fmt: (v: number) => v.toFixed(1), unit: "%" },
+                        { label: "수량 증감", curr: latestWeek.qty, prev: yoy.lyQty, fmt: (v: number) => v.toLocaleString(), unit: "개" },
+                        { label: "TAG금액 변동", curr: latestWeek.tagAmount, prev: yoy.lyTagAmount, fmt: fmtMan, unit: "원" },
+                      ].map(({ label, curr, prev, fmt: f, unit }) => {
+                        const d = curr - prev;
+                        const pct = prev > 0 ? (d / prev) * 100 : 0;
+                        const up = d >= 0;
+                        return (
+                          <Card key={label}>
+                            <CardContent className="pt-4">
+                              <p className="text-xs text-muted-foreground mb-1">{label}</p>
+                              <p className="font-semibold text-sm">{f(curr)}{unit}</p>
+                              <div className={cn("flex items-center gap-1 mt-1 text-xs font-medium", up ? "text-emerald-600" : "text-red-500")}>
+                                {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                                {up ? "+" : ""}{f(d)}{unit} ({up ? "+" : ""}{pct.toFixed(1)}% YoY)
+                              </div>
+                              <p className="text-[10px] text-muted-foreground mt-0.5">전년 동기 {f(prev)}{unit}</p>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  </>
+                );
+              })()}
 
               {/* 카테고리별 전주 대비 비교 */}
               <SectionIntro title="카테고리별 전주 대비" className="mt-6 mb-3" />

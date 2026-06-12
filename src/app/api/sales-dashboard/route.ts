@@ -172,13 +172,14 @@ function computeViewData(
   lyRows: SaleRow[] = []
 ) {
   // 전년 동주 집계 (주차 레이블로 매칭)
-  const lyWeekByLabel = new Map<string, { saleAmount: number; qty: number }>();
+  const lyWeekByLabel = new Map<string, { saleAmount: number; qty: number; tagAmount: number }>();
   for (const r of lyRows) {
     const label = r.weekLabel;
     if (!label) continue;
-    const v = lyWeekByLabel.get(label) ?? { saleAmount: 0, qty: 0 };
+    const v = lyWeekByLabel.get(label) ?? { saleAmount: 0, qty: 0, tagAmount: 0 };
     v.saleAmount += r.saleAmount;
     v.qty += r.qty;
+    v.tagAmount += r.tagAmount;
     lyWeekByLabel.set(label, v);
   }
 
@@ -200,7 +201,11 @@ function computeViewData(
         priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
         "1R": toRound(v.r1), "2R": toRound(v.r2),
         yoy: ly && ly.saleAmount > 0
-          ? { lyAmount: ly.saleAmount, lyQty: ly.qty, growthPct: ((v.saleAmount - ly.saleAmount) / ly.saleAmount) * 100 }
+          ? {
+              lyAmount: ly.saleAmount, lyQty: ly.qty, lyTagAmount: ly.tagAmount,
+              lyPriceRate: calcPriceRate(ly.saleAmount, ly.tagAmount),
+              growthPct: ((v.saleAmount - ly.saleAmount) / ly.saleAmount) * 100,
+            }
           : null,
       };
     });
