@@ -38,6 +38,8 @@ interface TrendResult {
   period: { start: string; end: string };
   lastYearPeriod: { start: string; end: string };
   aiRecommendations: { nextWeek: AiRecommendation; weekAfter: AiRecommendation } | null;
+  fromCache: boolean;
+  cachedAt: string | null;
 }
 
 interface TrendKeyword { id: string; keyword: string; category: string | null }
@@ -99,7 +101,7 @@ export default function TrendAnalysisPage() {
 
   useEffect(() => { void loadKeywords(); }, [loadKeywords]);
 
-  const runAnalysis = useCallback(async (withAi = false) => {
+  const runAnalysis = useCallback(async (withAi = false, forceRefresh = false) => {
     if (withAi) setAiLoading(true);
     else setLoading(true);
     setError(null);
@@ -108,11 +110,15 @@ export default function TrendAnalysisPage() {
       const res = await fetch("/api/trend-analysis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ withAi }),
+        body: JSON.stringify({ withAi, forceRefresh }),
       });
       const json = await res.json() as { error?: string } & TrendResult;
       if (!res.ok) { setError(json.error ?? "분석 실패"); return; }
-      setResult(json as TrendResult);
+      setResult((prev) => ({
+        ...(json as TrendResult),
+        // 캐시 응답 시 기존 AI 추천 유지
+        aiRecommendations: json.aiRecommendations ?? prev?.aiRecommendations ?? null,
+      }));
       if (!selectedKeywords.length && json.top30?.length) {
         setSelectedKeywords(json.top30.slice(0, 5).map((k) => k.keyword));
       }
@@ -174,13 +180,24 @@ export default function TrendAnalysisPage() {
             >
               키워드 관리 ({keywords.length})
             </Button>
+            {result?.fromCache && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void runAnalysis(false, true)}
+                disabled={loading}
+              >
+                <RefreshCw className={cn("mr-1.5 h-3.5 w-3.5", loading && "animate-spin")} />
+                강제 새로고침
+              </Button>
+            )}
             <Button
               size="sm"
-              onClick={() => void runAnalysis(false)}
+              onClick={() => void runAnalysis(false, false)}
               disabled={loading || aiLoading}
             >
               <RefreshCw className={cn("mr-1.5 h-4 w-4", loading && "animate-spin")} />
-              {loading ? "분석 중…" : "데이터 새로고침"}
+              {loading ? "분석 중…" : "데이터 불러오기"}
             </Button>
           </div>
         }
@@ -276,12 +293,17 @@ export default function TrendAnalysisPage() {
       {result && !loading && (
         <div className="space-y-6">
 
-          {/* 기간 표시 */}
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          {/* 기간 표시 + 캐시 상태 */}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>분석 기간:</span>
             <span className="font-medium text-foreground">{result.period.start} ~ {result.period.end}</span>
             <span className="text-muted-foreground/60">|</span>
             <span>작년 동기: {result.lastYearPeriod.start} ~ {result.lastYearPeriod.end}</span>
+            {result.fromCache && result.cachedAt && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-600">
+                캐시됨 · {Math.round((Date.now() - new Date(result.cachedAt).getTime()) / 60000)}분 전 데이터
+              </span>
+            )}
           </div>
 
           {/* 급상승 키워드 TOP */}

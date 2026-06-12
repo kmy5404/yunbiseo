@@ -132,18 +132,40 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return chunks;
 }
 
+const CACHE_TTL_HOURS = 6;
+
 export async function POST(request: Request) {
   const { supabase, user, authUnavailable } = await requireRouteUser();
   if (!user) return createRouteAuthErrorResponse(authUnavailable);
 
-  const body = await request.json().catch(() => ({})) as { withAi?: boolean };
+  const body = await request.json().catch(() => ({})) as { withAi?: boolean; forceRefresh?: boolean };
   const withAi = body.withAi !== false;
+  const forceRefresh = body.forceRefresh === true;
 
   if (!process.env.NAVER_CLIENT_ID || !process.env.NAVER_CLIENT_SECRET) {
     return Response.json(
       { error: "네이버 DataLab API 키가 설정되지 않았습니다." },
       { status: 500 }
     );
+  }
+
+  // 캐시 확인 (강제 새로고침이 아닌 경우)
+  if (!forceRefresh) {
+    const { data: cacheRow } = await supabase
+      .from("trend_analysis_cache")
+      .select("id, cached_at, data")
+      .order("cached_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (cacheRow) {
+      const ageHours = (Date.now() - new Date(cacheRow.cached_at).getTime()) / 1000 / 3600;
+      if (ageHours < CACHE_TTL_HOURS) {
+        const cached = cacheRow.data as Record<string, unknown>;
+        // AI 추천은 캐시하지 않고 요청 시마다 생성
+        return Response.json({ ...cached, cachedAt: cacheRow.cached_at, fromCache: true, aiRecommendations: null });
+      }
+    }
   }
 
   // 키워드 풀 조회
@@ -172,7 +194,6 @@ export async function POST(request: Request) {
   const keywords = keywordRows.map((r) => r.keyword);
   const batches = chunk(keywords, 5);
 
-  // 올해 + 작년 병렬 배치 호출
   const thisYearResultMap = new Map<string, NaverPeriodData[]>();
   const lastYearResultMap = new Map<string, NaverPeriodData[]>();
 
@@ -218,6 +239,24 @@ export async function POST(request: Request) {
 
   const sorted = [...trendItems].sort((a, b) => b.changeRate - a.changeRate);
   const top30 = sorted.slice(0, 30);
+
+  // 결과 캐시 저장 (AI 추천 제외)
+  const cachePayload = { top30, allKeywords: trendItems, period: thisYear, lastYearPeriod: lastYear };
+  const { data: existingCache } = await supabase
+    .from("trend_analysis_cache")
+    .select("id")
+    .order("cached_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existingCache?.id) {
+    await supabase.from("trend_analysis_cache")
+      .update({ cached_at: new Date().toISOString(), data: cachePayload })
+      .eq("id", existingCache.id);
+  } else {
+    await supabase.from("trend_analysis_cache")
+      .insert({ data: cachePayload });
+  }
 
   // AI 기획전 추천
   let aiRecommendations = null;
@@ -280,5 +319,7 @@ ${keywordSummary}
     period: thisYear,
     lastYearPeriod: lastYear,
     aiRecommendations,
+    fromCache: false,
+    cachedAt: null,
   });
 }
