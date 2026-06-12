@@ -42,6 +42,7 @@ interface MonthStat {
   qty: number; saleAmount: number; tagAmount: number; priceRate: number;
   "1R": SumStat; "2R": SumStat;
   target: number | null; achievement: number | null;
+  yoy: YoyStat | null;
 }
 interface Product { code: string; name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number }
 interface CatStat {
@@ -190,6 +191,7 @@ export default function SalesReportPage() {
   const latestWeek = weeks[weeks.length - 1];
   const prevWeek = weeks[weeks.length - 2];
   const latestMonth = months[months.length - 1];
+  const prevMonth = months[months.length - 2];
   const totalSale = weeks.reduce((s, w) => s + w.saleAmount, 0);
 
   // 주차별 차트: 데이터 수에 따라 너비 조정
@@ -371,6 +373,48 @@ export default function SalesReportPage() {
                         );
                       })}
                     </div>
+                  </>
+                );
+              })()}
+
+              {/* 이번주 · 전주 · 전년 동기 비교 차트 */}
+              {(() => {
+                const compItems: { name: string; sub: string; amt: number; fill: string }[] = [
+                  { name: currWkCat?.label ?? "이번주", sub: "이번주", amt: latestWeek?.saleAmount ?? 0, fill: "#0d6e6e" },
+                  { name: prevWkCat?.label ?? "전주", sub: "전주", amt: prevWeek.saleAmount, fill: "#64748b" },
+                  ...(latestWeek?.yoy
+                    ? [{ name: `${currWkCat?.label ?? ""}('25)`, sub: "전년 동기", amt: latestWeek.yoy.lyAmount, fill: "#7c3aed" }]
+                    : []),
+                ];
+                return (
+                  <>
+                    <SectionIntro title="이번주 · 전주 · 전년 동기 실판매금액 비교" className="mt-5 mb-3" />
+                    <Card>
+                      <CardContent className="pt-4">
+                        <ResponsiveContainer width="100%" height={200}>
+                          <BarChart data={compItems} barCategoryGap="40%">
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                            <YAxis tickFormatter={(v: number) => fmtMan(v)} tick={{ fontSize: 11 }} width={65} />
+                            <Tooltip
+                              formatter={(v: unknown) => [`${fmt(Number(v))}원`, "실판매금액"]}
+                              labelFormatter={(n: unknown) => {
+                                const item = compItems.find((d) => d.name === n);
+                                return item ? `${item.sub} (${item.name})` : String(n);
+                              }}
+                            />
+                            <Bar dataKey="amt" name="실판매금액" radius={[4, 4, 0, 0]}>
+                              {compItems.map((d, i) => <Cell key={i} fill={d.fill} />)}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                        <div className="flex gap-4 justify-center mt-2 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#0d6e6e" }} />이번주</span>
+                          <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#64748b" }} />전주</span>
+                          {latestWeek?.yoy && <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#7c3aed" }} />전년 동기</span>}
+                        </div>
+                      </CardContent>
+                    </Card>
                   </>
                 );
               })()}
@@ -624,6 +668,49 @@ export default function SalesReportPage() {
               </StatsGrid>
             </>
           )}
+
+          {/* 이번달 · 전달 · 전년 동기 비교 차트 */}
+          {latestMonth && (() => {
+            const compItems: { name: string; sub: string; amt: number; fill: string }[] = [
+              { name: latestMonth.label, sub: "이번달", amt: latestMonth.saleAmount, fill: "#0d6e6e" },
+              ...(prevMonth ? [{ name: prevMonth.label, sub: "전달", amt: prevMonth.saleAmount, fill: "#64748b" }] : []),
+              ...(latestMonth.yoy
+                ? [{ name: `${latestMonth.label}('25)`, sub: "전년 동기", amt: latestMonth.yoy.lyAmount, fill: "#7c3aed" }]
+                : []),
+            ];
+            if (compItems.length < 2) return null;
+            return (
+              <>
+                <SectionIntro title="이번달 · 전달 · 전년 동기 실판매금액 비교" className="mt-5 mb-3" />
+                <Card>
+                  <CardContent className="pt-4">
+                    <ResponsiveContainer width="100%" height={200}>
+                      <BarChart data={compItems} barCategoryGap="40%">
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                        <YAxis tickFormatter={(v: number) => fmtMan(v)} tick={{ fontSize: 11 }} width={65} />
+                        <Tooltip
+                          formatter={(v: unknown) => [`${fmt(Number(v))}원`, "실판매금액"]}
+                          labelFormatter={(n: unknown) => {
+                            const item = compItems.find((d) => d.name === n);
+                            return item ? `${item.sub} (${item.name})` : String(n);
+                          }}
+                        />
+                        <Bar dataKey="amt" name="실판매금액" radius={[4, 4, 0, 0]}>
+                          {compItems.map((d, i) => <Cell key={i} fill={d.fill} />)}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                    <div className="flex gap-4 justify-center mt-2 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#0d6e6e" }} />이번달</span>
+                      {prevMonth && <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#64748b" }} />전달</span>}
+                      {latestMonth.yoy && <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#7c3aed" }} />전년 동기</span>}
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            );
+          })()}
 
           {/* 채널별 월별 매출 구성 */}
           <SectionIntro title={`채널별 월별 매출 구성 — ${view}`} className="mt-6 mb-3" />

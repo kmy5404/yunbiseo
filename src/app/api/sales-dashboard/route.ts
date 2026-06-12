@@ -75,6 +75,11 @@ function getWeekSortKey(date: Date): string {
   return getMondayDate(date).toISOString().slice(0, 10);
 }
 
+// 2025시트는 "5월4주차", 2026시트는 "5월4주" 형식 — "차" 제거 후 비교
+function normalizeWeekLabel(label: string): string {
+  return label.replace(/차$/, "").trim();
+}
+
 function parseSaleRows(rows: string[][]): SaleRow[] {
   if (rows.length < 2) return [];
   const [header, ...data] = rows;
@@ -174,13 +179,22 @@ function computeViewData(
   // 전년 동주 집계 (주차 레이블로 매칭)
   const lyWeekByLabel = new Map<string, { saleAmount: number; qty: number; tagAmount: number }>();
   for (const r of lyRows) {
-    const label = r.weekLabel;
+    const label = normalizeWeekLabel(r.weekLabel);
     if (!label) continue;
     const v = lyWeekByLabel.get(label) ?? { saleAmount: 0, qty: 0, tagAmount: 0 };
     v.saleAmount += r.saleAmount;
     v.qty += r.qty;
     v.tagAmount += r.tagAmount;
     lyWeekByLabel.set(label, v);
+  }
+
+  // 전년 동월 집계 (월 번호로 매칭)
+  const lyMonthByKey = new Map<string, { saleAmount: number; qty: number; tagAmount: number }>();
+  for (const r of lyRows) {
+    const key = String(r.date.getMonth() + 1);
+    const v = lyMonthByKey.get(key) ?? { saleAmount: 0, qty: 0, tagAmount: 0 };
+    v.saleAmount += r.saleAmount; v.qty += r.qty; v.tagAmount += r.tagAmount;
+    lyMonthByKey.set(key, v);
   }
 
   // 주차별 집계 (1R/2R 포함)
@@ -195,7 +209,7 @@ function computeViewData(
   const weeks = [...weekMap.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, v]) => {
-      const ly = lyWeekByLabel.get(v.label);
+      const ly = lyWeekByLabel.get(normalizeWeekLabel(v.label));
       return {
         label: v.label, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
         priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
@@ -222,17 +236,25 @@ function computeViewData(
   }
   const months = [...monthMap.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, v]) => ({
-      label: v.label, year: v.year, month: v.month,
-      qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
-      priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
-      "1R": toRound(v.r1), "2R": toRound(v.r2),
-      target: targets[v.month]?.[targetKey] ?? null,
-      achievement:
-        (targets[v.month]?.[targetKey] ?? 0) > 0
-          ? (v.saleAmount / targets[v.month][targetKey]) * 100
+    .map(([, v]) => {
+      const lyM = lyMonthByKey.get(String(v.month));
+      return {
+        label: v.label, year: v.year, month: v.month,
+        qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
+        priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
+        "1R": toRound(v.r1), "2R": toRound(v.r2),
+        target: targets[v.month]?.[targetKey] ?? null,
+        achievement:
+          (targets[v.month]?.[targetKey] ?? 0) > 0
+            ? (v.saleAmount / targets[v.month][targetKey]) * 100
+            : null,
+        yoy: lyM && lyM.saleAmount > 0
+          ? { lyAmount: lyM.saleAmount, lyQty: lyM.qty, lyTagAmount: lyM.tagAmount,
+              lyPriceRate: calcPriceRate(lyM.saleAmount, lyM.tagAmount),
+              growthPct: ((v.saleAmount - lyM.saleAmount) / lyM.saleAmount) * 100 }
           : null,
-    }));
+      };
+    });
 
   // 월별 × 채널 집계 (EC/EX는 목표 포함)
   const mthChAccum = new Map<string, {
@@ -424,7 +446,13 @@ export async function GET() {
     const lySheetId = process.env.GOOGLE_LAST_YEAR_SHEET_ID;
     if (lySheetId) {
       try {
-        const lyRaw = await getSheetRows("판매내역1R+2R", "A:Z", lySheetId);
+        let lyRaw: string[][] = [];
+        for (const tabName of ["판매내역1R+2R", "시트1"]) {
+          try {
+            lyRaw = await getSheetRows(tabName, "A:Z", lySheetId);
+            if (lyRaw.length > 1) break;
+          } catch { /* try next tab */ }
+        }
         lyAllRows = parseSaleRows(lyRaw);
       } catch (e) {
         console.warn("[sales-dashboard] 작년 시트 로드 실패:", e);
