@@ -168,8 +168,20 @@ function toRound(a: Agg) { return { ...a, priceRate: calcPriceRate(a.saleAmount,
 function computeViewData(
   rows: SaleRow[],
   targets: Record<number, { bd: number; ec: number; ex: number }>,
-  targetKey: "bd" | "ec" | "ex"
+  targetKey: "bd" | "ec" | "ex",
+  lyRows: SaleRow[] = []
 ) {
+  // 전년 동주 집계 (주차 레이블로 매칭)
+  const lyWeekByLabel = new Map<string, { saleAmount: number; qty: number }>();
+  for (const r of lyRows) {
+    const label = r.weekLabel;
+    if (!label) continue;
+    const v = lyWeekByLabel.get(label) ?? { saleAmount: 0, qty: 0 };
+    v.saleAmount += r.saleAmount;
+    v.qty += r.qty;
+    lyWeekByLabel.set(label, v);
+  }
+
   // 주차별 집계 (1R/2R 포함)
   const weekMap = new Map<string, AggR & { label: string }>();
   for (const r of rows) {
@@ -181,11 +193,17 @@ function computeViewData(
   }
   const weeks = [...weekMap.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, v]) => ({
-      label: v.label, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
-      priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
-      "1R": toRound(v.r1), "2R": toRound(v.r2),
-    }));
+    .map(([, v]) => {
+      const ly = lyWeekByLabel.get(v.label);
+      return {
+        label: v.label, qty: v.qty, saleAmount: v.saleAmount, tagAmount: v.tagAmount,
+        priceRate: calcPriceRate(v.saleAmount, v.tagAmount),
+        "1R": toRound(v.r1), "2R": toRound(v.r2),
+        yoy: ly && ly.saleAmount > 0
+          ? { lyAmount: ly.saleAmount, lyQty: ly.qty, growthPct: ((v.saleAmount - ly.saleAmount) / ly.saleAmount) * 100 }
+          : null,
+      };
+    });
 
   // 월별 집계 (1R/2R 포함)
   const monthMap = new Map<string, AggR & { label: string; year: number; month: number }>();
@@ -393,9 +411,22 @@ export async function GET() {
 
     const sortedRows = [...rows].sort((a, b) => a.date.getTime() - b.date.getTime());
     const latestDate = rows.reduce((max, r) => (r.date > max ? r.date : max), new Date(0));
-    // 최신 주차 레이블: 가장 최근 행의 "주차" 컬럼값 사용
     const latestRow = rows.find((r) => r.date.getTime() === latestDate.getTime());
     const latestWeekLabel = latestRow?.weekLabel || getKoreanWeekLabel(latestDate);
+
+    // 작년 매출 시트 로드 (없으면 빈 배열로 YoY 생략)
+    let lyAllRows: SaleRow[] = [];
+    const lySheetId = process.env.GOOGLE_LAST_YEAR_SHEET_ID;
+    if (lySheetId) {
+      try {
+        const lyRaw = await getSheetRows("판매내역1R+2R", "A:Z", lySheetId);
+        lyAllRows = parseSaleRows(lyRaw);
+      } catch (e) {
+        console.warn("[sales-dashboard] 작년 시트 로드 실패:", e);
+      }
+    }
+    const lyEcRows = lyAllRows.filter((r) => r.channel === "EC");
+    const lyExRows = lyAllRows.filter((r) => r.channel === "EX");
 
     const ecRows = rows.filter((r) => r.channel === "EC");
     const exRows = rows.filter((r) => r.channel === "EX");
@@ -407,9 +438,9 @@ export async function GET() {
       },
       latestWeekLabel,
       views: {
-        전체: computeViewData(rows, targets, "bd"),
-        EC: computeViewData(ecRows, targets, "ec"),
-        EX: computeViewData(exRows, targets, "ex"),
+        전체: computeViewData(rows, targets, "bd", lyAllRows),
+        EC: computeViewData(ecRows, targets, "ec", lyEcRows),
+        EX: computeViewData(exRows, targets, "ex", lyExRows),
       },
     });
   } catch (err) {

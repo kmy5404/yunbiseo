@@ -13,12 +13,13 @@ function getAuth() {
 
 export async function getSheetRows(
   sheetName: string,
-  range = "A:Z"
+  range = "A:Z",
+  spreadsheetId?: string
 ): Promise<string[][]> {
   const auth = getAuth();
   const sheets = google.sheets({ version: "v4", auth });
   const res = await sheets.spreadsheets.values.get({
-    spreadsheetId: process.env.GOOGLE_SHEET_ID,
+    spreadsheetId: spreadsheetId ?? process.env.GOOGLE_SHEET_ID,
     range: `${sheetName}!${range}`,
   });
   return (res.data.values as string[][]) ?? [];
