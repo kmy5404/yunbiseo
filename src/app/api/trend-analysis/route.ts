@@ -134,6 +134,57 @@ function chunk<T>(arr: T[], size: number): T[][] {
 
 const CACHE_TTL_HOURS = 6;
 
+interface Top10Item { keyword: string; category: string | null; changeRate: number }
+
+async function callAiRecommendations(top30: Top10Item[]): Promise<unknown> {
+  if (!process.env.ANTHROPIC_API_KEY || !top30.length) return null;
+  const top10 = top30.slice(0, 10);
+  const today = new Date();
+  const nextMonday = new Date(today);
+  nextMonday.setDate(today.getDate() + (8 - today.getDay()) % 7 || 7);
+  const weekAfterMonday = new Date(nextMonday);
+  weekAfterMonday.setDate(nextMonday.getDate() + 7);
+  const fmtKr = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일`;
+
+  const keywordSummary = top10
+    .map((k) => `- ${k.keyword} (${k.category ?? "기타"}): 전주 대비 ${k.changeRate > 0 ? "+" : ""}${k.changeRate}%`)
+    .join("\n");
+
+  const prompt = `오늘은 ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일입니다.
+아동복 온라인 쇼핑몰 운영자입니다.
+
+이번 주 네이버 검색량 급상승 키워드 TOP 10:
+${keywordSummary}
+
+위 데이터를 바탕으로 다음 두 주의 쇼핑몰 기획전 주제를 각각 1개씩 추천해주세요.
+
+반드시 아래 JSON 형식으로만 응답하세요.
+{
+  "nextWeek": {
+    "period": "${fmtKr(nextMonday)} 주",
+    "title": "기획전 제목 (이모지 포함, 30자 이내)",
+    "keywords": ["핵심키워드1", "핵심키워드2", "핵심키워드3"],
+    "rationale": "추천 이유 (50자 이내)"
+  },
+  "weekAfter": {
+    "period": "${fmtKr(weekAfterMonday)} 주",
+    "title": "기획전 제목 (이모지 포함, 30자 이내)",
+    "keywords": ["핵심키워드1", "핵심키워드2", "핵심키워드3"],
+    "rationale": "추천 이유 (50자 이내)"
+  }
+}`;
+
+  const aiRes = await anthropic.messages.create({
+    model: "claude-sonnet-4-6",
+    max_tokens: 1024,
+    messages: [{ role: "user", content: prompt }],
+  });
+
+  const raw = aiRes.content.find((b) => b.type === "text")?.text ?? "";
+  const jsonMatch = raw.match(/```(?:json)?\s*([\s\S]*?)```/) ?? [null, raw];
+  return JSON.parse((jsonMatch[1] ?? raw).trim());
+}
+
 export async function POST(request: Request) {
   const { supabase, user, authUnavailable } = await requireRouteUser();
   if (!user) return createRouteAuthErrorResponse(authUnavailable);
@@ -178,8 +229,12 @@ export async function POST(request: Request) {
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       })();
       if (ageHours < CACHE_TTL_HOURS && cacheWeekMonday === currentWeekMonday) {
-        const cached = cacheRow.data as Record<string, unknown>;
-        return Response.json({ ...cached, cachedAt: cacheRow.cached_at, fromCache: true, aiRecommendations: null });
+        const cached = cacheRow.data as { top30?: Top10Item[]; [key: string]: unknown };
+        let aiRecommendations = null;
+        if (withAi) {
+          try { aiRecommendations = await callAiRecommendations(cached.top30 ?? []); } catch { /* AI 실패 무시 */ }
+        }
+        return Response.json({ ...cached, cachedAt: cacheRow.cached_at, fromCache: true, aiRecommendations });
       }
     }
   }
@@ -282,57 +337,8 @@ export async function POST(request: Request) {
 
   // AI 기획전 추천
   let aiRecommendations = null;
-  if (withAi && process.env.ANTHROPIC_API_KEY) {
-    try {
-      const top10 = top30.slice(0, 10);
-      const today = new Date();
-      const nextMonday = new Date(today);
-      nextMonday.setDate(today.getDate() + (8 - today.getDay()) % 7 || 7);
-      const weekAfterMonday = new Date(nextMonday);
-      weekAfterMonday.setDate(nextMonday.getDate() + 7);
-      const fmtKr = (d: Date) =>
-        `${d.getMonth() + 1}월 ${d.getDate()}일`;
-
-      const keywordSummary = top10
-        .map((k) => `- ${k.keyword} (${k.category ?? "기타"}): 전주 대비 ${k.changeRate > 0 ? "+" : ""}${k.changeRate}%`)
-        .join("\n");
-
-      const prompt = `오늘은 ${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일입니다.
-아동복 온라인 쇼핑몰 운영자입니다.
-
-이번 주 네이버 검색량 급상승 키워드 TOP 10:
-${keywordSummary}
-
-위 데이터를 바탕으로 다음 두 주의 쇼핑몰 기획전 주제를 각각 1개씩 추천해주세요.
-
-반드시 아래 JSON 형식으로만 응답하세요.
-{
-  "nextWeek": {
-    "period": "${fmtKr(nextMonday)} 주",
-    "title": "기획전 제목 (이모지 포함, 30자 이내)",
-    "keywords": ["핵심키워드1", "핵심키워드2", "핵심키워드3"],
-    "rationale": "추천 이유 (50자 이내)"
-  },
-  "weekAfter": {
-    "period": "${fmtKr(weekAfterMonday)} 주",
-    "title": "기획전 제목 (이모지 포함, 30자 이내)",
-    "keywords": ["핵심키워드1", "핵심키워드2", "핵심키워드3"],
-    "rationale": "추천 이유 (50자 이내)"
-  }
-}`;
-
-      const aiRes = await anthropic.messages.create({
-        model: "claude-sonnet-4-6",
-        max_tokens: 1024,
-        messages: [{ role: "user", content: prompt }],
-      });
-
-      const raw = aiRes.content.find((b) => b.type === "text")?.text ?? "";
-      const jsonMatch = raw.match(/```(?:json)?\s*([\s\S]*?)```/) ?? [null, raw];
-      aiRecommendations = JSON.parse((jsonMatch[1] ?? raw).trim());
-    } catch {
-      // AI 실패해도 트렌드 데이터는 반환
-    }
+  if (withAi) {
+    try { aiRecommendations = await callAiRecommendations(top30); } catch { /* AI 실패 무시 */ }
   }
 
   return Response.json({
