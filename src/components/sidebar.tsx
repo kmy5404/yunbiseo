@@ -304,7 +304,7 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
       </div>
       {!collapsed ? (
         <div className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-foreground">윤비서</span>
+          <span className="block truncate text-sm font-semibold text-foreground">DOYEON</span>
         </div>
       ) : null}
     </Link>

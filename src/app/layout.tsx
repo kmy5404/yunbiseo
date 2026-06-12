@@ -7,7 +7,7 @@ import { AppActivityTracker } from "@/components/app-activity-tracker";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "윤비서",
+  title: "DOYEON",
   description: "윤비서 - 내부 운영 대시보드",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
