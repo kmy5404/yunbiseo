@@ -1197,6 +1197,228 @@ export default function SalesReportPage() {
           </div>
         </>
       )}
+
+      {/* ─── 매출 전략 제안 ─── */}
+      {mode === "주차별" && latestWeek && (
+        <>
+          <SectionIntro title={`💡 매출 전략 제안 — ${view}`} className="mt-6 mb-3" />
+          <p className="text-xs text-muted-foreground mb-3 -mt-2">
+            이번 주 실적 데이터를 자동 분석해 다음 주 매출을 높이기 위한 실행 전략을 제안합니다.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            {/* 1. 하락 카테고리 즉시 대응 */}
+            {prevWeek && droppedCats.length > 0 && (
+              <Card className="border-red-200 bg-red-50/30">
+                <CardHeader className="pb-2 pt-4">
+                  <CardTitle className="text-sm font-semibold text-red-700 flex items-center gap-2">
+                    🚨 하락 카테고리 즉시 대응
+                    <Badge variant="outline" className="text-xs font-normal text-red-500 border-red-300">{droppedCats.length}개</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pb-4 space-y-3">
+                  {droppedCats.slice(0, 3).map((cat) => {
+                    const topSub = [...(cat.entry?.subs ?? [])].sort((a, b) => b.saleAmount - a.saleAmount)[0];
+                    return (
+                      <div key={cat.main} className="border-l-2 border-red-300 pl-3">
+                        <p className="text-sm font-medium text-red-800 flex items-center gap-1.5">
+                          {cat.main}
+                          <span className="text-xs font-normal text-red-500">
+                            {fmtMan(Math.abs(cat.diff))}원↓ ({Math.abs(cat.diffPct).toFixed(0)}%)
+                          </span>
+                        </p>
+                        {topSub && (
+                          <p className="text-xs text-muted-foreground">집중 중분류: {topSub.sub}</p>
+                        )}
+                        <p className="text-xs text-red-700 mt-0.5">
+                          {Math.abs(cat.diffPct) > 30
+                            ? "긴급 기획전 또는 추가 할인 쿠폰 발행 검토"
+                            : Math.abs(cat.diffPct) > 10
+                            ? "배너 노출 강화 및 할인율 상향 검토"
+                            : "상품 순서 재배치 및 소폭 프로모션 검토"}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+            )}
+
+            {/* 2. 상승 모멘텀 강화 */}
+            {risingCats.length > 0 && (
+              <Card className="border-emerald-200 bg-emerald-50/30">
+                <CardHeader className="pb-2 pt-4">
+                  <CardTitle className="text-sm font-semibold text-emerald-700 flex items-center gap-2">
+                    💪 상승 카테고리 모멘텀 강화
+                    <Badge variant="outline" className="text-xs font-normal text-emerald-500 border-emerald-300">{risingCats.length}개</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pb-4 space-y-3">
+                  {[...risingCats].sort((a, b) => b.diff - a.diff).slice(0, 3).map((cat) => (
+                    <div key={cat.main} className="border-l-2 border-emerald-300 pl-3">
+                      <p className="text-sm font-medium text-emerald-800 flex items-center gap-1.5">
+                        {cat.main}
+                        <span className="text-xs font-normal text-emerald-500">
+                          +{fmtMan(cat.diff)}원 (+{cat.diffPct.toFixed(0)}%)
+                        </span>
+                      </p>
+                      <p className="text-xs text-emerald-700 mt-0.5">
+                        {cat.diffPct > 30
+                          ? "높은 성장세 — 재고 확보 및 메인 배너 최우선 배치"
+                          : "상위 노출 유지 및 연관 상품 크로스셀링 검토"}
+                      </p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+
+            {/* 3. 이월(2R) 재고 소진 전략 */}
+            {(() => {
+              const r2Amt = latestWeek["2R"].saleAmount;
+              const r2Ratio = latestWeek.saleAmount > 0 ? (r2Amt / latestWeek.saleAmount) * 100 : 0;
+              if (r2Ratio < 5 || r2Amt <= 0) return null;
+              return (
+                <Card className="border-orange-200 bg-orange-50/30">
+                  <CardHeader className="pb-2 pt-4">
+                    <CardTitle className="text-sm font-semibold text-orange-700 flex items-center gap-2">
+                      🏷️ 이월(2R) 재고 소진 전략
+                      <Badge variant="outline" className="text-xs font-normal text-orange-500 border-orange-300">
+                        비중 {r2Ratio.toFixed(1)}%
+                      </Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pb-4 space-y-2">
+                    <div className="border-l-2 border-orange-300 pl-3">
+                      <p className="text-sm">
+                        이월 실판매 {fmtMan(r2Amt)}원 · 판가율 {latestWeek["2R"].priceRate.toFixed(1)}%
+                      </p>
+                      <p className="text-xs text-orange-700 mt-1">
+                        {r2Ratio > 40
+                          ? "이월 비중 높음 — 번들 구성(세트상품) 또는 타임세일로 빠른 소진 권장"
+                          : r2Ratio > 20
+                          ? "이월 기획전 또는 추가 할인 쿠폰으로 회전율 제고"
+                          : "이월 상품 '한정특가' 배너 노출 강화"}
+                      </p>
+                    </div>
+                    {topProducts2R.length > 0 && (
+                      <div className="pl-3">
+                        <p className="text-xs text-muted-foreground mb-1">소진 우선 품번</p>
+                        <div className="flex flex-wrap gap-1">
+                          {topProducts2R.slice(0, 4).map((p) => (
+                            <span key={p.code} className="text-xs bg-orange-100 text-orange-800 px-2 py-0.5 rounded font-mono">
+                              {p.code}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })()}
+
+            {/* 4. 판가율 관리 전략 */}
+            {prevWeek && (() => {
+              const diff = latestWeek.priceRate - prevWeek.priceRate;
+              if (Math.abs(diff) < 1) return null;
+              const isDown = diff < 0;
+              return (
+                <Card className="border-yellow-200 bg-yellow-50/30">
+                  <CardHeader className="pb-2 pt-4">
+                    <CardTitle className="text-sm font-semibold text-yellow-700 flex items-center gap-2">
+                      💰 판가율 {isDown ? "회복" : "유지"} 전략
+                      <span className={cn("text-xs font-normal", isDown ? "text-red-500" : "text-emerald-600")}>
+                        {isDown ? `${diff.toFixed(1)}%p 하락` : `+${diff.toFixed(1)}%p 상승`}
+                      </span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pb-4">
+                    <div className="border-l-2 border-yellow-300 pl-3">
+                      <p className="text-sm">현재 {latestWeek.priceRate.toFixed(1)}% → 전주 {prevWeek.priceRate.toFixed(1)}%</p>
+                      <p className="text-xs text-yellow-700 mt-1">
+                        {isDown
+                          ? Math.abs(diff) > 5
+                            ? "급격한 판가율 하락 — 과도 할인 상품 노출 비중 재검토, 정가 상품 상단 배치 권장"
+                            : "소폭 하락 — 할인 이벤트 비중 점검 및 판가율 높은 카테고리 노출 강화"
+                          : "판가율 상승세 유지 — 현행 할인 정책 기조 유지 권장"}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })()}
+
+            {/* 5. 채널 매출 전략 */}
+            {channelBreakdown.length > 1 && (() => {
+              const sorted = [...channelBreakdown].sort((a, b) => b.pct - a.pct);
+              const top = sorted[0];
+              const weakChs = sorted.filter((c) => c.pct > 0 && c.pct < 10);
+              if ((top?.pct ?? 0) < 50 && weakChs.length === 0) return null;
+              return (
+                <Card className="border-blue-200 bg-blue-50/30">
+                  <CardHeader className="pb-2 pt-4">
+                    <CardTitle className="text-sm font-semibold text-blue-700 flex items-center gap-2">
+                      🌐 채널 매출 전략
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pb-4 space-y-2">
+                    {(top?.pct ?? 0) >= 50 && (
+                      <div className="border-l-2 border-blue-300 pl-3">
+                        <p className="text-sm">{top.name} 집중도 {top.pct.toFixed(1)}%</p>
+                        <p className="text-xs text-blue-700 mt-0.5">
+                          {(top?.pct ?? 0) >= 80
+                            ? "특정 채널 의존도 매우 높음 — 복수 채널 분산 전략 검토"
+                            : "주력 채널 강점 유지하되 타 채널 소폭 강화로 리스크 분산 권장"}
+                        </p>
+                      </div>
+                    )}
+                    {weakChs.slice(0, 2).map((ch) => (
+                      <div key={ch.name} className="border-l-2 border-blue-200 pl-3">
+                        <p className="text-sm">
+                          {ch.name} 비중 {ch.pct.toFixed(1)}%{" "}
+                          <span className="text-xs text-muted-foreground">(저조)</span>
+                        </p>
+                        <p className="text-xs text-blue-700 mt-0.5">
+                          채널 전용 프로모션 또는 노출 상품 구성 재검토 권장
+                        </p>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              );
+            })()}
+
+            {/* 6. TOP 상품 집중 노출 전략 */}
+            {topProducts1R.length > 0 && (
+              <Card className="border-indigo-200 bg-indigo-50/30">
+                <CardHeader className="pb-2 pt-4">
+                  <CardTitle className="text-sm font-semibold text-indigo-700 flex items-center gap-2">
+                    ⭐ TOP 상품 집중 노출 전략
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pb-4">
+                  <div className="border-l-2 border-indigo-300 pl-3 space-y-1.5">
+                    <p className="text-xs text-muted-foreground">1R(정상) 상위 상품 — 메인 배너·검색 상단 우선 배치</p>
+                    {topProducts1R.slice(0, 3).map((p, i) => (
+                      <div key={p.code} className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-indigo-600 w-4 shrink-0">{i + 1}</span>
+                        <span className="font-mono text-xs shrink-0">{p.code}</span>
+                        <span className="text-xs text-muted-foreground truncate flex-1" title={p.name}>{p.name}</span>
+                        <span className="text-xs font-medium shrink-0">{fmtMan(p.saleAmount)}원</span>
+                      </div>
+                    ))}
+                    <p className="text-xs text-indigo-700 mt-1.5">
+                      베스트 상품은 홈 배너·SNS 소재·이메일 마케팅에 우선 활용
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+          </div>
+        </>
+      )}
       </div>
     </PageShell>
   );
