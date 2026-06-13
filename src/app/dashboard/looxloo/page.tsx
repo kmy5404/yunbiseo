@@ -190,7 +190,7 @@ export default function LooxlooDashboardPage() {
               mobileValue={fmtMan(data.summary.totalRevenue)}
               description={`${fmt(data.summary.totalRevenue)}원`}
               tone="brand"
-              icon={<ShoppingBag className="h-5 w-5" />}
+              icon={ShoppingBag}
             />
             <StatCard
               label="주문 건수"
