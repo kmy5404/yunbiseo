@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend,
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
+import { Download, Loader2, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
 import {
   PageHeader, PageShell, SectionIntro, StatCard, StatsGrid,
 } from "@/components/page-shell";
@@ -123,6 +123,65 @@ export default function SalesReportPage() {
   const [data, setData] = useState<DashData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const exportToPDF = useCallback(async () => {
+    if (!contentRef.current || !data) return;
+    setExporting(true);
+    try {
+      const el = contentRef.current;
+      const scrollEls = el.querySelectorAll<HTMLElement>(".overflow-y-auto");
+      const saved: { el: HTMLElement; maxH: string; overflowY: string }[] = [];
+      scrollEls.forEach((node) => {
+        saved.push({ el: node, maxH: node.style.maxHeight, overflowY: node.style.overflowY });
+        node.style.maxHeight = "none";
+        node.style.overflowY = "visible";
+      });
+      await new Promise<void>((r) => setTimeout(r, 200));
+
+      const [{ default: html2canvas }, { default: JsPDF }] = await Promise.all([
+        import("html2canvas-pro"),
+        import("jspdf"),
+      ]);
+
+      const canvas = await html2canvas(el, {
+        scale: 1.2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: "#ffffff",
+      });
+
+      saved.forEach(({ el: node, maxH, overflowY }) => {
+        node.style.maxHeight = maxH;
+        node.style.overflowY = overflowY;
+      });
+
+      const imgData = canvas.toDataURL("image/jpeg", 0.85);
+      const pdf = new JsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 8;
+      const imgW = pageW - margin * 2;
+      const imgH = (canvas.height * imgW) / canvas.width;
+      const pageContentH = pageH - margin * 2;
+
+      let offset = 0;
+      while (offset < imgH) {
+        if (offset > 0) pdf.addPage();
+        pdf.addImage(imgData, "JPEG", margin, margin - offset, imgW, imgH);
+        offset += pageContentH;
+      }
+
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      pdf.save(`매출대시보드_${data.latestWeekLabel}_${view}_${mode}_${dateStr}.pdf`);
+    } catch (e) {
+      console.error("PDF export error:", e);
+      alert("PDF 생성 중 오류가 발생했습니다.");
+    } finally {
+      setExporting(false);
+    }
+  }, [data, mode, view]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -282,14 +341,21 @@ export default function SalesReportPage() {
 
   return (
     <PageShell>
+      <div ref={contentRef}>
       <div className="flex items-center justify-between mb-2">
         <PageHeader
           title="매출 대시보드"
           description={`데이터 기간: ${data.dataRange.from} ~ ${data.dataRange.to}`}
         />
-        <Button variant="outline" size="sm" onClick={() => load()}>
-          <RefreshCw className="w-4 h-4 mr-1" /> 새로고침
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={exportToPDF} disabled={exporting}>
+            {exporting ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Download className="w-4 h-4 mr-1" />}
+            PDF 저장
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => load()}>
+            <RefreshCw className="w-4 h-4 mr-1" /> 새로고침
+          </Button>
+        </div>
       </div>
 
       <ModeTabs />
@@ -1131,6 +1197,7 @@ export default function SalesReportPage() {
           </div>
         </>
       )}
+      </div>
     </PageShell>
   );
 }
