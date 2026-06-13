@@ -6,7 +6,7 @@ import {
   Legend, Pie, PieChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis,
 } from "recharts";
-import { Loader2, RefreshCw, ShoppingBag } from "lucide-react";
+import { Loader2, Link2, RefreshCw, ShoppingBag } from "lucide-react";
 import { PageHeader, PageShell, StatCard, StatsGrid } from "@/components/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,15 +75,23 @@ export default function LooxlooDashboardPage() {
   const [customEnd, setCustomEnd] = useState("");
   const [data, setData] = useState<DashData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [notConnected, setNotConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async (start: string, end: string) => {
     setLoading(true);
     setError(null);
+    setNotConnected(false);
     try {
       const res = await fetch(`/api/looxloo-dashboard?startDate=${start}&endDate=${end}`);
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "조회 실패");
+      if (!res.ok) {
+        if ((json.error as string)?.includes("CAFE24_NOT_CONNECTED")) {
+          setNotConnected(true);
+          return;
+        }
+        throw new Error(json.error ?? "조회 실패");
+      }
       setData(json as DashData);
     } catch (e) {
       setError(e instanceof Error ? e.message : "알 수 없는 오류");
@@ -167,10 +175,23 @@ export default function LooxlooDashboardPage() {
         )}
       </div>
 
-      {loading && (
+      {loading && !notConnected && (
         <div className="flex items-center justify-center py-20 text-muted-foreground gap-2">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>데이터 불러오는 중…</span>
+        </div>
+      )}
+
+      {notConnected && (
+        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border bg-muted/30 py-16">
+          <Link2 className="h-10 w-10 text-muted-foreground" />
+          <div className="text-center">
+            <p className="text-base font-semibold">Cafe24 연동이 필요합니다</p>
+            <p className="mt-1 text-sm text-muted-foreground">looxloo27 쇼핑몰 계정으로 로그인해 앱을 승인해주세요.</p>
+          </div>
+          <Button asChild>
+            <a href="/api/cafe24/auth">Cafe24 연동하기</a>
+          </Button>
         </div>
       )}
 

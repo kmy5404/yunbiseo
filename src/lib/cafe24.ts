@@ -1,7 +1,36 @@
+import { createClient as createServiceClient } from "@supabase/supabase-js";
+
+function db() {
+  return createServiceClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
+}
+
 let _token: { value: string; expiresAt: number } | null = null;
 
 export async function getCafe24Token(): Promise<string> {
   if (_token && _token.expiresAt > Date.now() + 60_000) return _token.value;
+
+  const supabase = db();
+  const { data } = await supabase
+    .from("system_settings")
+    .select("key, value")
+    .in("key", ["cafe24_refresh_token", "cafe24_access_token", "cafe24_token_expires_at"]);
+
+  const settings = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
+  const refreshToken = settings["cafe24_refresh_token"];
+
+  if (!refreshToken) throw new Error("CAFE24_NOT_CONNECTED");
+
+  // 기존 access token이 아직 유효하면 재사용
+  const expiresAt = settings["cafe24_token_expires_at"]
+    ? new Date(settings["cafe24_token_expires_at"]).getTime()
+    : 0;
+  if (settings["cafe24_access_token"] && expiresAt > Date.now() + 60_000) {
+    _token = { value: settings["cafe24_access_token"], expiresAt };
+    return _token.value;
+  }
 
   const mallId = process.env.CAFE24_MALL_ID!;
   const credentials = Buffer.from(
@@ -14,15 +43,33 @@ export async function getCafe24Token(): Promise<string> {
       Authorization: `Basic ${credentials}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
-    body: "grant_type=client_credentials&scope=mall.read_order",
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+    }).toString(),
     cache: "no-store",
   });
 
-  if (!res.ok) throw new Error(`Cafe24 인증 실패: ${await res.text()}`);
+  if (!res.ok) throw new Error(`Cafe24 토큰 갱신 실패: ${await res.text()}`);
 
-  const data = await res.json() as { access_token: string; expires_at: string };
-  _token = { value: data.access_token, expiresAt: new Date(data.expires_at).getTime() };
-  return data.access_token;
+  const token = await res.json() as {
+    access_token: string;
+    expires_at: string;
+    refresh_token?: string;
+  };
+
+  const upserts: { key: string; value: string }[] = [
+    { key: "cafe24_access_token",    value: token.access_token },
+    { key: "cafe24_token_expires_at", value: token.expires_at },
+  ];
+  if (token.refresh_token) {
+    upserts.push({ key: "cafe24_refresh_token", value: token.refresh_token });
+  }
+  await supabase.from("system_settings").upsert(upserts);
+
+  const newExpiry = new Date(token.expires_at).getTime();
+  _token = { value: token.access_token, expiresAt: newExpiry };
+  return token.access_token;
 }
 
 export interface Cafe24OrderItem {
