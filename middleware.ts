@@ -57,7 +57,8 @@ export async function middleware(request: NextRequest) {
     !authCallFailed &&
     !hasAuthCookie &&
     !pathname.startsWith("/login") &&
-    !pathname.startsWith("/auth")
+    !pathname.startsWith("/auth") &&
+    !pathname.startsWith("/share")
   ) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
