@@ -309,8 +309,8 @@ export default function TrendAnalysisPage() {
           {/* 급상승 키워드 TOP */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">🔥 급상승 키워드 TOP (전주 대비)</CardTitle>
-              <p className="text-xs text-muted-foreground">키워드를 클릭하면 아래 차트에 표시됩니다</p>
+              <CardTitle className="text-base">🔥 급상승 키워드 TOP</CardTitle>
+              <p className="text-xs text-muted-foreground">완성된 직전 2주 기준 · 클릭하면 아래 차트에 표시됩니다</p>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
