@@ -313,7 +313,7 @@ export default function LooxlooDashboardPage() {
                           cx="50%"
                           cy="50%"
                           outerRadius={80}
-                          label={({ channel, pct }) => `${channel} ${pct}%`}
+                          label={({ name, percent }) => `${name ?? ""} ${((percent ?? 0) * 100).toFixed(0)}%`}
                           labelLine={false}
                         >
                           {data.channelBreakdown.map((_, idx) => (
