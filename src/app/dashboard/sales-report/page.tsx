@@ -67,6 +67,10 @@ interface MainCatEntry {
   subs: SubCatEntry[];
 }
 interface WeekCatStat { label: string; categories: MainCatEntry[] }
+interface LyForecastSubCat { sub: string; saleAmount: number; qty: number }
+interface LyForecastRound { "1R": LyForecastSubCat[]; "2R": LyForecastSubCat[] }
+interface LyForecastWeek { label: string; EC: LyForecastRound; EX: LyForecastRound }
+
 interface ChannelStat {
   name: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number; pct: number;
   "1R": SumStat; "2R": SumStat;
@@ -86,6 +90,7 @@ interface ViewData {
 interface DashData {
   dataRange: { from: string; to: string };
   latestWeekLabel: string;
+  lyForecast: LyForecastWeek[];
   views: Record<ViewKey, ViewData>;
 }
 
@@ -1070,6 +1075,60 @@ export default function SalesReportPage() {
               </pre>
             </CardContent>
           </Card>
+        </>
+      )}
+
+      {/* ─── 차주·차차주 푸시 추천 (작년 동기 기준) ─── */}
+      {mode === "주차별" && data.lyForecast && data.lyForecast.length > 0 && (
+        <>
+          <SectionIntro title="📈 차주·차차주 푸시 추천 — 작년 동기 기준" className="mt-6 mb-3" />
+          <p className="text-xs text-muted-foreground mb-3 -mt-2">
+            작년 동일 주차의 EC·EX 채널별 / 1R(정상)·2R(이월) 중분류 실판매 상위 기준으로 푸시 카테고리를 추천합니다.
+          </p>
+          <div className="space-y-4">
+            {data.lyForecast.map((week, wi) => (
+              <Card key={week.label} className={wi === 0 ? "border-indigo-200 bg-indigo-50/40" : "border-violet-200 bg-violet-50/30"}>
+                <div className={cn(
+                  "px-4 py-2.5 rounded-t-xl border-b text-sm font-semibold flex items-center gap-2",
+                  wi === 0 ? "bg-indigo-100/60 border-indigo-200 text-indigo-800" : "bg-violet-100/50 border-violet-200 text-violet-800"
+                )}>
+                  {wi === 0 ? "📅 차주" : "📅 차차주"}
+                  <span className="font-normal text-xs opacity-70">작년 {week.label} 실적 기준</span>
+                </div>
+                <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {(["EC", "EX"] as const).map((ch) =>
+                    (["1R", "2R"] as const).map((r) => {
+                      const items = week[ch][r];
+                      const bgColor = ch === "EC"
+                        ? r === "1R" ? "bg-teal-50 border-teal-200" : "bg-teal-50/40 border-teal-100"
+                        : r === "1R" ? "bg-sky-50 border-sky-200" : "bg-sky-50/40 border-sky-100";
+                      const labelColor = ch === "EC" ? "text-teal-700" : "text-sky-700";
+                      return (
+                        <div key={`${ch}-${r}`} className={cn("rounded-lg border p-3", bgColor)}>
+                          <p className={cn("text-xs font-bold mb-2", labelColor)}>
+                            {ch} · {r === "1R" ? "1R 정상" : "2R 이월"}
+                          </p>
+                          {items.length === 0 ? (
+                            <p className="text-xs text-muted-foreground">데이터 없음</p>
+                          ) : (
+                            <ol className="space-y-1">
+                              {items.map((item, idx) => (
+                                <li key={item.sub} className="flex items-start gap-1 text-xs">
+                                  <span className="text-muted-foreground shrink-0 w-4">{idx + 1}.</span>
+                                  <span className="flex-1 truncate" title={item.sub}>{item.sub || "미분류"}</span>
+                                  <span className="text-muted-foreground shrink-0 ml-1">{fmtMan(item.saleAmount)}</span>
+                                </li>
+                              ))}
+                            </ol>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
         </>
       )}
     </PageShell>

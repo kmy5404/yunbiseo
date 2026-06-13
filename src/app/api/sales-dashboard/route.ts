@@ -430,6 +430,20 @@ function computeViewData(
   };
 }
 
+function aggSubCatTop(rows: SaleRow[], n = 5) {
+  const m = new Map<string, { saleAmount: number; qty: number }>();
+  for (const r of rows) {
+    const sub = r.subCategory || "미분류";
+    const v = m.get(sub) ?? { saleAmount: 0, qty: 0 };
+    v.saleAmount += r.saleAmount; v.qty += r.qty;
+    m.set(sub, v);
+  }
+  return [...m.entries()]
+    .map(([sub, v]) => ({ sub, saleAmount: v.saleAmount, qty: v.qty }))
+    .sort((a, b) => b.saleAmount - a.saleAmount)
+    .slice(0, n);
+}
+
 export async function GET() {
   try {
     const rawRows = await getSheetRows("판매내역1R+2R");
@@ -461,6 +475,38 @@ export async function GET() {
     const lyEcRows = lyAllRows.filter((r) => r.channel === "EC");
     const lyExRows = lyAllRows.filter((r) => r.channel === "EX");
 
+    // 차주·차차주 LY 예측 — 작년 동기 주차 순서로 다음 2주 중분류 집계
+    const lyWeekMinDate = new Map<string, Date>();
+    for (const r of lyAllRows) {
+      const label = normalizeWeekLabel(r.weekLabel);
+      if (!label) continue;
+      const cur = lyWeekMinDate.get(label);
+      if (!cur || r.date < cur) lyWeekMinDate.set(label, r.date);
+    }
+    const sortedLyLabels = [...lyWeekMinDate.entries()]
+      .sort(([, a], [, b]) => a.getTime() - b.getTime())
+      .map(([label]) => label);
+    const currNorm = normalizeWeekLabel(latestWeekLabel);
+    const currIdx = sortedLyLabels.indexOf(currNorm);
+    const forecastLabels = [sortedLyLabels[currIdx + 1], sortedLyLabels[currIdx + 2]].filter(Boolean) as string[];
+
+    const lyForecast = forecastLabels.map((label) => {
+      const wRows = lyAllRows.filter((r) => normalizeWeekLabel(r.weekLabel) === label);
+      const ec = wRows.filter((r) => r.channel === "EC");
+      const ex = wRows.filter((r) => r.channel === "EX");
+      return {
+        label,
+        EC: {
+          "1R": aggSubCatTop(ec.filter((r) => r.roundLabel === "1R")),
+          "2R": aggSubCatTop(ec.filter((r) => r.roundLabel === "2R")),
+        },
+        EX: {
+          "1R": aggSubCatTop(ex.filter((r) => r.roundLabel === "1R")),
+          "2R": aggSubCatTop(ex.filter((r) => r.roundLabel === "2R")),
+        },
+      };
+    });
+
     const ecRows = rows.filter((r) => r.channel === "EC");
     const exRows = rows.filter((r) => r.channel === "EX");
 
@@ -470,6 +516,7 @@ export async function GET() {
         to: latestDate.toISOString().slice(0, 10),
       },
       latestWeekLabel,
+      lyForecast,
       views: {
         전체: computeViewData(rows, targets, "bd", lyAllRows),
         EC: computeViewData(ecRows, targets, "ec", lyEcRows),
