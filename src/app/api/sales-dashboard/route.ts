@@ -1,6 +1,18 @@
 import { NextResponse } from "next/server";
 import { getSheetRows, parseAmount, parseDate } from "@/lib/google-sheets";
 
+// ── 서버 in-memory 캐시 (5분 TTL) ──────────────────────────────
+const _cache = new Map<string, { data: unknown; ts: number }>();
+const CACHE_TTL = 5 * 60 * 1000;
+function fromCache<T>(key: string): T | null {
+  const e = _cache.get(key);
+  if (!e || Date.now() - e.ts > CACHE_TTL) return null;
+  return e.data as T;
+}
+function toCache(key: string, data: unknown) {
+  _cache.set(key, { data, ts: Date.now() });
+}
+
 type Season = "SS" | "FW" | "사은품" | "기타";
 type Channel = "EC" | "B2B" | "사내판매" | "폐쇄몰" | "EX";
 type RoundLabel = "1R" | "2R";
@@ -444,34 +456,47 @@ function aggSubCatTop(rows: SaleRow[], n = 5) {
     .slice(0, n);
 }
 
+async function loadLyRows(sheetId: string): Promise<SaleRow[]> {
+  let lyRaw: string[][] = [];
+  for (const tabName of ["판매내역1R+2R", "시트1"]) {
+    try {
+      lyRaw = await getSheetRows(tabName, "A:Z", sheetId);
+      if (lyRaw.length > 1) break;
+    } catch { /* try next tab */ }
+  }
+  return parseSaleRows(lyRaw);
+}
+
 export async function GET() {
   try {
-    const rawRows = await getSheetRows("판매내역1R+2R");
+    const CACHE_KEY = "sales-dashboard-v1";
+    const cached = fromCache<object>(CACHE_KEY);
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: { "Cache-Control": "private, max-age=300" },
+      });
+    }
+
+    const lySheetId = process.env.GOOGLE_LAST_YEAR_SHEET_ID;
+
+    // CY 시트, LY 시트, 매출목표 병렬 로딩
+    const [rawRows, lyAllRows, targets] = await Promise.all([
+      getSheetRows("판매내역1R+2R"),
+      lySheetId
+        ? loadLyRows(lySheetId).catch((e) => {
+            console.warn("[sales-dashboard] 작년 시트 로드 실패:", e);
+            return [] as SaleRow[];
+          })
+        : Promise.resolve([] as SaleRow[]),
+      readTargets(),
+    ]);
+
     const rows = parseSaleRows(rawRows);
-    const targets = await readTargets();
 
     const sortedRows = [...rows].sort((a, b) => a.date.getTime() - b.date.getTime());
     const latestDate = rows.reduce((max, r) => (r.date > max ? r.date : max), new Date(0));
     const latestRow = rows.find((r) => r.date.getTime() === latestDate.getTime());
     const latestWeekLabel = latestRow?.weekLabel || getKoreanWeekLabel(latestDate);
-
-    // 작년 매출 시트 로드 (없으면 빈 배열로 YoY 생략)
-    let lyAllRows: SaleRow[] = [];
-    const lySheetId = process.env.GOOGLE_LAST_YEAR_SHEET_ID;
-    if (lySheetId) {
-      try {
-        let lyRaw: string[][] = [];
-        for (const tabName of ["판매내역1R+2R", "시트1"]) {
-          try {
-            lyRaw = await getSheetRows(tabName, "A:Z", lySheetId);
-            if (lyRaw.length > 1) break;
-          } catch { /* try next tab */ }
-        }
-        lyAllRows = parseSaleRows(lyRaw);
-      } catch (e) {
-        console.warn("[sales-dashboard] 작년 시트 로드 실패:", e);
-      }
-    }
     const lyEcRows = lyAllRows.filter((r) => r.channel === "EC");
     const lyExRows = lyAllRows.filter((r) => r.channel === "EX");
 
@@ -510,7 +535,7 @@ export async function GET() {
     const ecRows = rows.filter((r) => r.channel === "EC");
     const exRows = rows.filter((r) => r.channel === "EX");
 
-    return NextResponse.json({
+    const result = {
       dataRange: {
         from: sortedRows[0]?.date.toISOString().slice(0, 10) ?? null,
         to: latestDate.toISOString().slice(0, 10),
@@ -522,6 +547,11 @@ export async function GET() {
         EC: computeViewData(ecRows, targets, "ec", lyEcRows),
         EX: computeViewData(exRows, targets, "ex", lyExRows),
       },
+    };
+
+    toCache(CACHE_KEY, result);
+    return NextResponse.json(result, {
+      headers: { "Cache-Control": "private, max-age=300" },
     });
   } catch (err) {
     console.error("[sales-dashboard]", err);
