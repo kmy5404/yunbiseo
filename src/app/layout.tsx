@@ -9,10 +9,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "DOYEON",
   description: "윤비서 - 내부 운영 대시보드",
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-icon.svg", sizes: "180x180", type: "image/svg+xml" }],
-  },
+  // 아이콘은 src/app/icon.png · apple-icon.png 파일 규칙으로 자동 적용(해시 URL로 캐시 무효화)
   manifest: "/manifest.webmanifest",
 };
 
