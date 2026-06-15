@@ -436,6 +436,34 @@ function computeViewData(
         .sort((a, b) => b.saleAmount - a.saleAmount),
     }));
 
+  // 전년 동주(최신 주차와 같은 라벨) 대분류·중분류 집계 — 하락 카테고리 전년 대비 분석용
+  const latestWkLabel = weeks.length ? normalizeWeekLabel(weeks[weeks.length - 1].label) : "";
+  const lyCatAccum = new Map<string, {
+    saleAmount: number; qty: number; r1Sale: number; r2Sale: number;
+    subs: Map<string, { saleAmount: number; qty: number }>;
+  }>();
+  for (const r of lyRows) {
+    if (!latestWkLabel || normalizeWeekLabel(r.weekLabel) !== latestWkLabel) continue;
+    if (!lyCatAccum.has(r.mainCategory)) lyCatAccum.set(r.mainCategory, { saleAmount: 0, qty: 0, r1Sale: 0, r2Sale: 0, subs: new Map() });
+    const c = lyCatAccum.get(r.mainCategory)!;
+    c.saleAmount += r.saleAmount; c.qty += r.qty;
+    if (r.roundLabel === "1R") c.r1Sale += r.saleAmount; else c.r2Sale += r.saleAmount;
+    if (!c.subs.has(r.subCategory)) c.subs.set(r.subCategory, { saleAmount: 0, qty: 0 });
+    const s = c.subs.get(r.subCategory)!; s.saleAmount += r.saleAmount; s.qty += r.qty;
+  }
+  const lyWeekCat = latestWkLabel && lyCatAccum.size > 0
+    ? {
+        label: latestWkLabel,
+        categories: [...lyCatAccum.entries()].map(([main, c]) => ({
+          main, saleAmount: c.saleAmount, qty: c.qty,
+          r1: { saleAmount: c.r1Sale }, r2: { saleAmount: c.r2Sale },
+          subs: [...c.subs.entries()]
+            .map(([sub, s]) => ({ sub, saleAmount: s.saleAmount, qty: s.qty }))
+            .sort((a, b) => b.saleAmount - a.saleAmount),
+        })).sort((a, b) => b.saleAmount - a.saleAmount),
+      }
+    : null;
+
   return {
     weeks,
     months,
@@ -446,6 +474,7 @@ function computeViewData(
     categoryStats,
     channelBreakdown,
     weeklyCategories,
+    lyWeekCat,
     roundSummary: {
       "1R": { ...r1Sum, priceRate: calcPriceRate(r1Sum.saleAmount, r1Sum.tagAmount) },
       "2R": { ...r2Sum, priceRate: calcPriceRate(r2Sum.saleAmount, r2Sum.tagAmount) },

@@ -71,6 +71,12 @@ interface MainCatEntry {
   subs: SubCatEntry[];
 }
 interface WeekCatStat { label: string; categories: MainCatEntry[] }
+interface LyCatEntry {
+  main: string; saleAmount: number; qty: number;
+  r1: { saleAmount: number }; r2: { saleAmount: number };
+  subs: { sub: string; saleAmount: number; qty: number }[];
+}
+interface LyWeekCat { label: string; categories: LyCatEntry[] }
 interface LyForecastSubCat { sub: string; saleAmount: number; qty: number }
 interface LyForecastRound { "1R": LyForecastSubCat[]; "2R": LyForecastSubCat[] }
 interface LyForecastWeek { label: string; EC: LyForecastRound; EX: LyForecastRound }
@@ -89,6 +95,7 @@ interface ViewData {
   categoryStats: CatStat[];
   channelBreakdown: ChannelStat[];
   weeklyCategories: WeekCatStat[];
+  lyWeekCat: LyWeekCat | null;
   roundSummary: { "1R": SumStat; "2R": SumStat };
 }
 interface DashData {
@@ -259,7 +266,7 @@ export default function SalesReportPage() {
   }
 
   const vd = data.views[view];
-  const { weeks, months, monthlyChannels, topProducts1R, topProducts2R, categoryStats, channelBreakdown, weeklyCategories, roundSummary } = vd;
+  const { weeks, months, monthlyChannels, topProducts1R, topProducts2R, categoryStats, channelBreakdown, weeklyCategories, lyWeekCat, roundSummary } = vd;
   const pieData = categoryStats.slice(0, 9).map((c) => ({ name: c.main, value: c.total, pct: c.pct }));
   const latestWeek = weeks[weeks.length - 1];
   const prevWeek = weeks[weeks.length - 2];
@@ -275,21 +282,26 @@ export default function SalesReportPage() {
 
   const currCatMap = new Map<string, MainCatEntry>(currWkCat?.categories.map((c) => [c.main, c]) ?? []);
   const prevCatMap = new Map<string, MainCatEntry>(prevWkCat?.categories.map((c) => [c.main, c]) ?? []);
-  const allCatKeys = new Set([...currCatMap.keys(), ...prevCatMap.keys()]);
+  const lyCatMap = new Map<string, LyCatEntry>(lyWeekCat?.categories.map((c) => [c.main, c]) ?? []);
+  const allCatKeys = new Set([...currCatMap.keys(), ...prevCatMap.keys(), ...lyCatMap.keys()]);
 
   const catDiffs = [...allCatKeys]
     .map((main) => {
       const ce = currCatMap.get(main);
       const pe = prevCatMap.get(main);
+      const le = lyCatMap.get(main);
       const curr = ce?.saleAmount ?? 0;
       const prev = pe?.saleAmount ?? 0;
+      const ly = le?.saleAmount ?? 0;
       const diff = curr - prev;
       const diffPct = prev > 0 ? (diff / prev) * 100 : curr > 0 ? 100 : 0;
+      const diffYoy = curr - ly;
+      const diffYoyPct = ly > 0 ? (diffYoy / ly) * 100 : curr > 0 ? 100 : 0;
       return {
-        main, curr, prev, diff, diffPct,
-        entry: ce, prevEntry: pe,
-        r1Curr: ce?.r1.saleAmount ?? 0, r1Prev: pe?.r1.saleAmount ?? 0,
-        r2Curr: ce?.r2.saleAmount ?? 0, r2Prev: pe?.r2.saleAmount ?? 0,
+        main, curr, prev, ly, diff, diffPct, diffYoy, diffYoyPct,
+        entry: ce, prevEntry: pe, lyEntry: le,
+        r1Curr: ce?.r1.saleAmount ?? 0, r1Prev: pe?.r1.saleAmount ?? 0, r1Ly: le?.r1.saleAmount ?? 0,
+        r2Curr: ce?.r2.saleAmount ?? 0, r2Prev: pe?.r2.saleAmount ?? 0, r2Ly: le?.r2.saleAmount ?? 0,
       };
     })
     .sort((a, b) => a.diff - b.diff); // 낙폭 큰 순
@@ -553,8 +565,8 @@ export default function SalesReportPage() {
                 );
               })()}
 
-              {/* 카테고리별 전주 대비 비교 */}
-              <SectionIntro title="카테고리별 전주 대비" className="mt-6 mb-3" />
+              {/* 카테고리별 전주·전년 대비 비교 */}
+              <SectionIntro title="카테고리별 전주·전년 대비" className="mt-6 mb-3" />
               <Card>
                 <CardContent className="pt-4 overflow-x-auto">
                   <table className="w-full text-sm">
@@ -563,12 +575,13 @@ export default function SalesReportPage() {
                         <th className="text-left py-2 pr-3">대분류</th>
                         <th className="text-right py-2 pr-3">이번 주</th>
                         <th className="text-right py-2 pr-3">전주</th>
-                        <th className="text-right py-2 pr-3">변동액</th>
-                        <th className="text-right py-2">달성률(전주比)</th>
+                        <th className="text-right py-2 pr-3">전주 대비</th>
+                        <th className="text-right py-2 pr-3 text-indigo-600">전년 동주</th>
+                        <th className="text-right py-2 text-indigo-600">전년 대비</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {catDiffs.map(({ main, curr, prev, diff, r1Curr, r1Prev, r2Curr, r2Prev }) => (
+                      {catDiffs.map(({ main, curr, prev, ly, diff, diffPct, diffYoy, diffYoyPct, r1Curr, r1Prev, r1Ly, r2Curr, r2Prev, r2Ly }) => (
                         <>
                           {/* 대분류 합계 행 */}
                           <tr key={main} className="border-b bg-muted/10 font-medium">
@@ -577,26 +590,19 @@ export default function SalesReportPage() {
                             <td className="py-2 pr-3 text-right text-sm text-muted-foreground">{fmtMan(prev)}원</td>
                             <td className={cn("py-2 pr-3 text-right text-sm font-medium", diff >= 0 ? "text-emerald-600" : "text-red-500")}>
                               {diff >= 0 ? "+" : ""}{fmtMan(diff)}원
+                              <span className="text-[10px] ml-0.5 opacity-80">({diffPct >= 0 ? "+" : ""}{diffPct.toFixed(0)}%)</span>
                             </td>
-                            <td className="py-2 text-right">
-                              {(() => {
-                                const ach = prev > 0 ? (curr / prev) * 100 : curr > 0 ? null : 0;
-                                const over = ach === null || ach >= 100;
-                                return (
-                                  <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded",
-                                    over ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
-                                    {over ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                                    {ach === null ? "신규" : `${ach.toFixed(1)}%`}
-                                  </span>
-                                );
-                              })()}
+                            <td className="py-2 pr-3 text-right text-sm text-indigo-700">{ly > 0 ? `${fmtMan(ly)}원` : "—"}</td>
+                            <td className={cn("py-2 text-right text-sm font-medium", diffYoy >= 0 ? "text-emerald-600" : "text-red-500")}>
+                              {ly > 0 ? (<>{diffYoy >= 0 ? "+" : ""}{fmtMan(diffYoy)}원<span className="text-[10px] ml-0.5 opacity-80">({diffYoyPct >= 0 ? "+" : ""}{diffYoyPct.toFixed(0)}%)</span></>) : <span className="text-muted-foreground">신규</span>}
                             </td>
                           </tr>
                           {/* 1R / 2R 서브행 */}
-                          {([["1R", r1Curr, r1Prev], ["2R", r2Curr, r2Prev]] as [string, number, number][]).map(([label, c, p]) => {
+                          {([["1R", r1Curr, r1Prev, r1Ly], ["2R", r2Curr, r2Prev, r2Ly]] as [string, number, number, number][]).map(([label, c, p, l]) => {
                             const d = c - p;
-                            const ach = p > 0 ? (c / p) * 100 : c > 0 ? null : 0;
-                            const over = ach === null || ach >= 100;
+                            const dPct = p > 0 ? (d / p) * 100 : c > 0 ? 100 : 0;
+                            const dy = c - l;
+                            const dyPct = l > 0 ? (dy / l) * 100 : c > 0 ? 100 : 0;
                             return (
                               <tr key={`${main}-${label}`} className="border-b last:border-0 text-xs text-muted-foreground hover:bg-muted/20">
                                 <td className="py-1.5 pr-3 pl-4 flex items-center gap-1">
@@ -606,13 +612,11 @@ export default function SalesReportPage() {
                                 <td className="py-1.5 pr-3 text-right">{fmtMan(p)}원</td>
                                 <td className={cn("py-1.5 pr-3 text-right font-medium", d >= 0 ? "text-emerald-600" : "text-red-500")}>
                                   {d >= 0 ? "+" : ""}{fmtMan(d)}원
+                                  <span className="text-[10px] ml-0.5 opacity-80">({dPct >= 0 ? "+" : ""}{dPct.toFixed(0)}%)</span>
                                 </td>
-                                <td className="py-1.5 text-right">
-                                  <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded",
-                                    over ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
-                                    {over ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                                    {ach === null ? "신규" : `${ach.toFixed(1)}%`}
-                                  </span>
+                                <td className="py-1.5 pr-3 text-right text-indigo-700">{l > 0 ? `${fmtMan(l)}원` : "—"}</td>
+                                <td className={cn("py-1.5 text-right font-medium", dy >= 0 ? "text-emerald-600" : "text-red-500")}>
+                                  {l > 0 ? (<>{dy >= 0 ? "+" : ""}{fmtMan(dy)}원<span className="text-[10px] ml-0.5 opacity-80">({dyPct >= 0 ? "+" : ""}{dyPct.toFixed(0)}%)</span></>) : <span className="text-muted-foreground">신규</span>}
                                 </td>
                               </tr>
                             );
@@ -632,25 +636,31 @@ export default function SalesReportPage() {
                     {droppedCats.map((cat) => {
                       const currSubMap = new Map((cat.entry?.subs ?? []).map((s) => [s.sub, s]));
                       const prevSubMap = new Map((cat.prevEntry?.subs ?? []).map((s) => [s.sub, s]));
-                      const allSubs = new Set([...currSubMap.keys(), ...prevSubMap.keys()]);
+                      const lySubMap = new Map((cat.lyEntry?.subs ?? []).map((s) => [s.sub, s]));
+                      const allSubs = new Set([...currSubMap.keys(), ...prevSubMap.keys(), ...lySubMap.keys()]);
                       const subDiffs = [...allSubs]
                         .map((sub) => {
                           const c = currSubMap.get(sub);
                           const p = prevSubMap.get(sub);
+                          const l = lySubMap.get(sub);
                           const cAmt = c?.saleAmount ?? 0;
                           const pAmt = p?.saleAmount ?? 0;
+                          const lAmt = l?.saleAmount ?? 0;
                           const d = cAmt - pAmt;
-                          return { sub, curr: cAmt, prev: pAmt, diff: d, diffPct: pAmt > 0 ? (d / pAmt) * 100 : 0, subSubs: c?.subSubs ?? [] };
+                          const dy = cAmt - lAmt;
+                          return { sub, curr: cAmt, prev: pAmt, ly: lAmt, diff: d, diffPct: pAmt > 0 ? (d / pAmt) * 100 : 0, diffYoy: dy, diffYoyPct: lAmt > 0 ? (dy / lAmt) * 100 : 0, subSubs: c?.subSubs ?? [] };
                         })
                         .sort((a, b) => a.diff - b.diff);
                       return (
                         <Card key={cat.main} className="border-red-100">
                           <CardHeader className="pb-2 pt-4">
-                            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                              <TrendingDown className="w-4 h-4 text-red-500" />
-                              {cat.main}
-                              <span className="text-red-500 font-normal text-xs ml-1">
-                                {fmtMan(Math.abs(cat.diff))}원 감소 ({Math.abs(cat.diffPct).toFixed(1)}%↓)
+                            <CardTitle className="text-sm font-semibold flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <span className="flex items-center gap-2"><TrendingDown className="w-4 h-4 text-red-500" />{cat.main}</span>
+                              <span className="text-red-500 font-normal text-xs">
+                                전주比 {fmtMan(Math.abs(cat.diff))}원 감소 ({Math.abs(cat.diffPct).toFixed(1)}%↓)
+                              </span>
+                              <span className={cn("font-normal text-xs", cat.diffYoy >= 0 ? "text-emerald-600" : "text-red-500")}>
+                                · 전년比 {cat.ly > 0 ? `${cat.diffYoy >= 0 ? "+" : ""}${fmtMan(cat.diffYoy)}원 (${cat.diffYoyPct >= 0 ? "+" : ""}${cat.diffYoyPct.toFixed(0)}%)` : "신규"}
                               </span>
                             </CardTitle>
                           </CardHeader>
@@ -662,11 +672,13 @@ export default function SalesReportPage() {
                                   <th className="text-left py-1.5 pr-2">소분류 (상위)</th>
                                   <th className="text-right py-1.5 pr-2">이번 주</th>
                                   <th className="text-right py-1.5 pr-2">전주</th>
-                                  <th className="text-right py-1.5">변동</th>
+                                  <th className="text-right py-1.5 pr-2">전주比</th>
+                                  <th className="text-right py-1.5 pr-2 text-indigo-600">전년</th>
+                                  <th className="text-right py-1.5 text-indigo-600">전년比</th>
                                 </tr>
                               </thead>
                               <tbody>
-                                {subDiffs.map(({ sub, curr, prev, diff, diffPct, subSubs }) => (
+                                {subDiffs.map(({ sub, curr, prev, ly, diff, diffPct, diffYoy, diffYoyPct, subSubs }) => (
                                   <tr key={sub} className="border-b last:border-0 hover:bg-muted/20">
                                     <td className="py-1.5 pr-2 font-medium">{sub || "미분류"}</td>
                                     <td className="py-1.5 pr-2 text-muted-foreground max-w-[140px] truncate">
@@ -674,9 +686,13 @@ export default function SalesReportPage() {
                                     </td>
                                     <td className="py-1.5 pr-2 text-right">{fmtMan(curr)}원</td>
                                     <td className="py-1.5 pr-2 text-right text-muted-foreground">{fmtMan(prev)}원</td>
-                                    <td className={cn("py-1.5 text-right font-semibold", diff >= 0 ? "text-emerald-600" : "text-red-500")}>
+                                    <td className={cn("py-1.5 pr-2 text-right font-semibold", diff >= 0 ? "text-emerald-600" : "text-red-500")}>
                                       {diff >= 0 ? "+" : ""}{fmtMan(diff)}원
                                       <span className="text-[10px] ml-0.5 opacity-80">({diffPct >= 0 ? "+" : ""}{diffPct.toFixed(0)}%)</span>
+                                    </td>
+                                    <td className="py-1.5 pr-2 text-right text-indigo-700">{ly > 0 ? `${fmtMan(ly)}원` : "—"}</td>
+                                    <td className={cn("py-1.5 text-right font-semibold", diffYoy >= 0 ? "text-emerald-600" : "text-red-500")}>
+                                      {ly > 0 ? (<>{diffYoy >= 0 ? "+" : ""}{fmtMan(diffYoy)}원<span className="text-[10px] ml-0.5 opacity-80">({diffYoyPct >= 0 ? "+" : ""}{diffYoyPct.toFixed(0)}%)</span></>) : <span className="text-muted-foreground">신규</span>}
                                     </td>
                                   </tr>
                                 ))}
