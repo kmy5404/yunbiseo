@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Bar, BarChart, CartesianGrid, Cell, Legend,
+  Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line,
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { Download, Loader2, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
@@ -106,6 +106,11 @@ function ProgressBar({ pct, color = "bg-primary" }: { pct: number; color?: strin
       <div className={cn("h-2 rounded-full transition-all", color)} style={{ width: `${Math.min(pct, 100)}%` }} />
     </div>
   );
+}
+
+// 달성율 색상: 100%+ 초록 / 85%+ 주황 / 그 외 빨강 (블루독 보고서 기준)
+function rateBadgeClass(r: number) {
+  return r >= 100 ? "bg-green-600" : r >= 85 ? "bg-amber-500" : "bg-red-500";
 }
 
 function RoundBadge({ label }: { label: string }) {
@@ -256,7 +261,6 @@ export default function SalesReportPage() {
   const prevWeek = weeks[weeks.length - 2];
   const latestMonth = months[months.length - 1];
   const prevMonth = months[months.length - 2];
-  const totalSale = weeks.reduce((s, w) => s + w.saleAmount, 0);
 
   // 주차별 차트: 데이터 수에 따라 너비 조정
   const weekChartWidth = Math.max(700, weeks.length * 58);
@@ -367,18 +371,112 @@ export default function SalesReportPage() {
           {latestWeek && (
             <>
               <SectionIntro title={`${data.latestWeekLabel} 주간 매출 — ${view}`} className="mt-0 mb-3" />
-              <StatsGrid>
+              <StatsGrid columns={6}>
                 <StatCard label="실판매금액" value={`${fmtMan(latestWeek.saleAmount)}원`}
                   description={`TAG ${fmtMan(latestWeek.tagAmount)}원`} icon={TrendingUp} />
-                <StatCard label="판가율" value={`${latestWeek.priceRate.toFixed(1)}%`}
-                  description="실판매금액 / TAG금액" icon={TrendingUp} />
+                <StatCard label="정상(1R)" value={`${fmtMan(latestWeek["1R"].saleAmount)}원`}
+                  description={`${latestWeek["1R"].qty.toLocaleString()}개 · 판가 ${latestWeek["1R"].priceRate.toFixed(0)}%`} icon={TrendingUp} />
+                <StatCard label="아울렛(2R)" value={`${fmtMan(latestWeek["2R"].saleAmount)}원`}
+                  description={`${latestWeek["2R"].qty.toLocaleString()}개 · 판가 ${latestWeek["2R"].priceRate.toFixed(0)}%`} icon={TrendingDown} />
                 <StatCard label="판매수량" value={`${latestWeek.qty.toLocaleString()}개`}
                   description="해당 주 총 판매량" icon={TrendingUp} />
-                <StatCard label="누적 실판매" value={`${fmtMan(totalSale)}원`}
-                  description="전체 기간 합계" icon={TrendingUp} />
+                {latestMonth && (
+                  <StatCard
+                    label={`${latestMonth.label} 누적 달성`}
+                    value={
+                      <span>
+                        {fmtMan(latestMonth.saleAmount)}원
+                        {latestMonth.achievement != null && (
+                          <span className="ml-1 text-sm text-muted-foreground">/ {latestMonth.achievement.toFixed(0)}%</span>
+                        )}
+                      </span>
+                    }
+                    description={latestMonth.target ? `목표 ${fmtMan(latestMonth.target)}원 대비` : "목표 미설정"}
+                    icon={TrendingUp}
+                  />
+                )}
               </StatsGrid>
             </>
           )}
+
+          {/* 월별 매출 달성율 (실적 vs 목표) — 블루독 보고서 레이아웃 */}
+          {months.length > 0 && (() => {
+            const monthlyAchv = months.map((m) => ({
+              label: m.label,
+              실적: m.saleAmount,
+              목표: m.target ?? 0,
+              달성율: m.achievement != null ? Math.round(m.achievement * 10) / 10 : 0,
+            }));
+            const rateMax = Math.ceil(Math.max(150, ...monthlyAchv.map((d) => d.달성율)) / 50) * 50;
+            return (
+              <>
+                <SectionIntro title={`월별 매출 달성율 (실적 vs 목표) — ${view}`} className="mt-6 mb-3" />
+                <Card>
+                  <CardContent className="pt-4">
+                    <ResponsiveContainer width="100%" height={280}>
+                      <ComposedChart data={monthlyAchv}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                        <YAxis yAxisId="left" tickFormatter={(v: number) => fmtMan(v)} tick={{ fontSize: 11 }} width={65} />
+                        <YAxis yAxisId="right" orientation="right" domain={[0, rateMax]} tickFormatter={(v: number) => `${v}%`} tick={{ fontSize: 11 }} width={48} />
+                        <Tooltip
+                          formatter={(v: unknown, name: unknown) =>
+                            name === "달성율(%)" ? [`${Number(v).toFixed(1)}%`, name] : [`${fmt(Number(v))}원`, String(name)]
+                          }
+                        />
+                        <Legend />
+                        <Bar yAxisId="left" dataKey="실적" name="실적" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
+                        <Bar yAxisId="left" dataKey="목표" name="목표" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
+                        <Line yAxisId="right" type="monotone" dataKey="달성율" name="달성율(%)" stroke="#f59e0b" strokeWidth={2} dot={{ r: 4, fill: "#f59e0b" }} />
+                      </ComposedChart>
+                    </ResponsiveContainer>
+                    <p className="text-xs text-muted-foreground mt-2 text-center">
+                      막대 = 실적 / 목표, 선 = 달성율(%) · 금액 부가세 제외(V-) · 목표 출처: 1.매출목표 탭
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="mt-3">
+                  <CardContent className="pt-4 overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b text-muted-foreground text-xs">
+                          <th className="text-left py-2 pr-3">월</th>
+                          <th className="text-right py-2 pr-3">실적(V-)</th>
+                          <th className="text-right py-2 pr-3">전년동월(V-)</th>
+                          <th className="text-right py-2 pr-3">전년비(YoY)</th>
+                          <th className="text-right py-2 w-24">달성율</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {months.map((m) => (
+                          <tr key={m.label} className="border-b last:border-0 hover:bg-muted/20">
+                            <td className="py-2 pr-3 font-medium">{m.label}</td>
+                            <td className="py-2 pr-3 text-right">{fmtMan(m.saleAmount)}원</td>
+                            <td className="py-2 pr-3 text-right text-muted-foreground">{m.yoy ? `${fmtMan(m.yoy.lyAmount)}원` : "—"}</td>
+                            <td className="py-2 pr-3 text-right">
+                              {m.yoy ? (
+                                <span className={cn("font-medium", m.yoy.growthPct >= 0 ? "text-green-600" : "text-red-500")}>
+                                  {m.yoy.growthPct >= 0 ? "+" : ""}{m.yoy.growthPct.toFixed(1)}%
+                                </span>
+                              ) : <span className="text-muted-foreground">—</span>}
+                            </td>
+                            <td className="py-2 text-right">
+                              {m.achievement != null ? (
+                                <span className={cn("inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-white", rateBadgeClass(m.achievement))}>
+                                  {m.achievement.toFixed(0)}%
+                                </span>
+                              ) : <span className="text-muted-foreground">—</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </CardContent>
+                </Card>
+              </>
+            );
+          })()}
 
           {/* 전주 대비 매출 흐름 */}
           {prevWeek && (
