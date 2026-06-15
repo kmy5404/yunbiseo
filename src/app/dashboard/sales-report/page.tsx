@@ -31,7 +31,11 @@ function fmtMan(n: number) {
 }
 
 interface SumStat { qty: number; saleAmount: number; tagAmount: number; priceRate: number }
-interface YoyStat { lyAmount: number; lyQty: number; lyTagAmount: number; lyPriceRate: number; growthPct: number }
+interface YoyStat {
+  lyAmount: number; lyQty: number; lyTagAmount: number; lyPriceRate: number; growthPct: number;
+  ly1R?: { saleAmount: number; priceRate: number };
+  ly2R?: { saleAmount: number; priceRate: number };
+}
 interface WeekStat {
   label: string; qty: number; saleAmount: number; tagAmount: number; priceRate: number;
   "1R": SumStat; "2R": SumStat;
@@ -481,107 +485,68 @@ export default function SalesReportPage() {
           {/* 전주 대비 매출 흐름 */}
           {prevWeek && (
             <>
-              <SectionIntro title={`전주 대비 매출 흐름 — ${currWkCat?.label ?? ""} vs ${prevWkCat?.label ?? ""}`} className="mt-6 mb-3" />
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {[
-                  { label: "실판매금액 변동", curr: latestWeek!.saleAmount, prev: prevWeek.saleAmount, fmt: fmtMan, unit: "원" },
-                  { label: "판가율 변동", curr: latestWeek!.priceRate, prev: prevWeek.priceRate, fmt: (v: number) => v.toFixed(1), unit: "%" },
-                  { label: "수량 변동", curr: latestWeek!.qty, prev: prevWeek.qty, fmt: (v: number) => v.toLocaleString(), unit: "개" },
-                  { label: "TAG금액 변동", curr: latestWeek!.tagAmount, prev: prevWeek.tagAmount, fmt: fmtMan, unit: "원" },
-                ].map(({ label, curr, prev, fmt: f, unit }) => {
-                  const d = curr - prev;
-                  const pct = prev > 0 ? (d / prev) * 100 : 0;
-                  const up = d >= 0;
-                  return (
-                    <Card key={label}>
-                      <CardContent className="pt-4">
-                        <p className="text-xs text-muted-foreground mb-1">{label}</p>
-                        <p className="font-semibold text-sm">{f(curr)}{unit}</p>
-                        <div className={cn("flex items-center gap-1 mt-1 text-xs font-medium", up ? "text-emerald-600" : "text-red-500")}>
-                          {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                          {up ? "+" : ""}{f(d)}{unit} ({up ? "+" : ""}{pct.toFixed(1)}%)
-                        </div>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">전주 {f(prev)}{unit}</p>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-
-              {/* 작년 동기 대비 4카드 */}
-              {latestWeek?.yoy && (() => {
-                const yoy = latestWeek.yoy!;
+              {/* 전주·전년 대비 통합 비교 — 실판매(전체/1R/2R) + 판가율 */}
+              {(() => {
+                const yoy = latestWeek?.yoy;
+                const cmp = [
+                  yoy
+                    ? {
+                        label: "전년 동주",
+                        전체: yoy.lyAmount,
+                        "1R": yoy.ly1R?.saleAmount ?? null,
+                        "2R": yoy.ly2R?.saleAmount ?? null,
+                        판가율: yoy.lyPriceRate,
+                      }
+                    : null,
+                  {
+                    label: `전주 (${prevWeek.label})`,
+                    전체: prevWeek.saleAmount,
+                    "1R": prevWeek["1R"].saleAmount,
+                    "2R": prevWeek["2R"].saleAmount,
+                    판가율: prevWeek.priceRate,
+                  },
+                  {
+                    label: `이번주 (${latestWeek!.label})`,
+                    전체: latestWeek!.saleAmount,
+                    "1R": latestWeek!["1R"].saleAmount,
+                    "2R": latestWeek!["2R"].saleAmount,
+                    판가율: latestWeek!.priceRate,
+                  },
+                ].filter(Boolean) as {
+                  label: string; 전체: number; "1R": number | null; "2R": number | null; 판가율: number;
+                }[];
                 return (
                   <>
                     <SectionIntro
-                      title={`작년 동기 대비 — ${currWkCat?.label ?? ""} YoY`}
-                      className="mt-5 mb-3"
+                      title={`전주·전년 대비 — 실판매(전체/1R/2R)·판가율${yoy ? "" : " (전년 데이터 없음)"}`}
+                      className="mt-6 mb-3"
                     />
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      {[
-                        { label: "실판매금액 성장률", curr: latestWeek.saleAmount, prev: yoy.lyAmount, fmt: fmtMan, unit: "원" },
-                        { label: "판가율 변동", curr: latestWeek.priceRate, prev: yoy.lyPriceRate, fmt: (v: number) => v.toFixed(1), unit: "%" },
-                        { label: "수량 증감", curr: latestWeek.qty, prev: yoy.lyQty, fmt: (v: number) => v.toLocaleString(), unit: "개" },
-                        { label: "TAG금액 변동", curr: latestWeek.tagAmount, prev: yoy.lyTagAmount, fmt: fmtMan, unit: "원" },
-                      ].map(({ label, curr, prev, fmt: f, unit }) => {
-                        const d = curr - prev;
-                        const pct = prev > 0 ? (d / prev) * 100 : 0;
-                        const up = d >= 0;
-                        return (
-                          <Card key={label}>
-                            <CardContent className="pt-4">
-                              <p className="text-xs text-muted-foreground mb-1">{label}</p>
-                              <p className="font-semibold text-sm">{f(curr)}{unit}</p>
-                              <div className={cn("flex items-center gap-1 mt-1 text-xs font-medium", up ? "text-emerald-600" : "text-red-500")}>
-                                {up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                                {up ? "+" : ""}{f(d)}{unit} ({up ? "+" : ""}{pct.toFixed(1)}% YoY)
-                              </div>
-                              <p className="text-[10px] text-muted-foreground mt-0.5">전년 동기 {f(prev)}{unit}</p>
-                            </CardContent>
-                          </Card>
-                        );
-                      })}
-                    </div>
-                  </>
-                );
-              })()}
-
-              {/* 이번주 · 전주 · 전년 동기 비교 차트 */}
-              {(() => {
-                const compItems: { name: string; sub: string; amt: number; fill: string }[] = [
-                  { name: currWkCat?.label ?? "이번주", sub: "이번주", amt: latestWeek?.saleAmount ?? 0, fill: "#0d6e6e" },
-                  { name: prevWkCat?.label ?? "전주", sub: "전주", amt: prevWeek.saleAmount, fill: "#64748b" },
-                  ...(latestWeek?.yoy
-                    ? [{ name: `${currWkCat?.label ?? ""}('25)`, sub: "전년 동기", amt: latestWeek.yoy.lyAmount, fill: "#7c3aed" }]
-                    : []),
-                ];
-                return (
-                  <>
-                    <SectionIntro title="이번주 · 전주 · 전년 동기 실판매금액 비교" className="mt-5 mb-3" />
                     <Card>
                       <CardContent className="pt-4">
-                        <ResponsiveContainer width="100%" height={200}>
-                          <BarChart data={compItems} barCategoryGap="40%">
+                        <ResponsiveContainer width="100%" height={300}>
+                          <ComposedChart data={cmp} barGap={4} barCategoryGap="25%">
                             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                            <YAxis tickFormatter={(v: number) => fmtMan(v)} tick={{ fontSize: 11 }} width={65} />
+                            <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                            <YAxis yAxisId="left" tickFormatter={(v: number) => fmtMan(v)} tick={{ fontSize: 11 }} width={65} />
+                            <YAxis yAxisId="right" orientation="right" domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} tick={{ fontSize: 11 }} width={45} />
                             <Tooltip
-                              formatter={(v: unknown) => [`${fmt(Number(v))}원`, "실판매금액"]}
-                              labelFormatter={(n: unknown) => {
-                                const item = compItems.find((d) => d.name === n);
-                                return item ? `${item.sub} (${item.name})` : String(n);
-                              }}
+                              formatter={(v: unknown, name: unknown) =>
+                                name === "판가율"
+                                  ? [`${Number(v).toFixed(1)}%`, name]
+                                  : [v == null ? "—" : `${fmt(Number(v))}원`, String(name)]
+                              }
                             />
-                            <Bar dataKey="amt" name="실판매금액" radius={[4, 4, 0, 0]}>
-                              {compItems.map((d, i) => <Cell key={i} fill={d.fill} />)}
-                            </Bar>
-                          </BarChart>
+                            <Legend />
+                            <Bar yAxisId="left" dataKey="전체" name="실판매(전체)" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
+                            <Bar yAxisId="left" dataKey="1R" name="정상(1R)" fill="#4a9d9d" radius={[4, 4, 0, 0]} />
+                            <Bar yAxisId="left" dataKey="2R" name="아울렛(2R)" fill="#b48353" radius={[4, 4, 0, 0]} />
+                            <Line yAxisId="right" type="monotone" dataKey="판가율" name="판가율" stroke="#f59e0b" strokeWidth={2} dot={{ r: 4, fill: "#f59e0b" }} />
+                          </ComposedChart>
                         </ResponsiveContainer>
-                        <div className="flex gap-4 justify-center mt-2 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#0d6e6e" }} />이번주</span>
-                          <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#64748b" }} />전주</span>
-                          {latestWeek?.yoy && <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: "#7c3aed" }} />전년 동기</span>}
-                        </div>
+                        <p className="text-xs text-muted-foreground mt-2 text-center">
+                          막대 = 실판매금액(전체·1R·2R, 좌축), 선 = 판가율(우축, %) · 금액 부가세 제외(V-)
+                          {!yoy && " · 전년 동주 데이터가 없어 전주·이번주만 표시"}
+                        </p>
                       </CardContent>
                     </Card>
                   </>
