@@ -93,6 +93,7 @@ interface ViewData {
   topProducts1R: Product[];
   topProducts2R: Product[];
   categoryStats: CatStat[];
+  category1RYoy: { main: string; curr: number; ly: number }[];
   channelBreakdown: ChannelStat[];
   weeklyCategories: WeekCatStat[];
   lyWeekCat: LyWeekCat | null;
@@ -266,7 +267,7 @@ export default function SalesReportPage() {
   }
 
   const vd = data.views[view];
-  const { weeks, months, monthlyChannels, topProducts1R, topProducts2R, categoryStats, channelBreakdown, weeklyCategories, lyWeekCat, roundSummary } = vd;
+  const { weeks, months, monthlyChannels, topProducts1R, topProducts2R, categoryStats, category1RYoy, channelBreakdown, weeklyCategories, lyWeekCat, roundSummary } = vd;
   const pieData = categoryStats.slice(0, 9).map((c) => ({ name: c.main, value: c.total, pct: c.pct }));
   const latestWeek = weeks[weeks.length - 1];
   const prevWeek = weeks[weeks.length - 2];
@@ -729,6 +730,26 @@ export default function SalesReportPage() {
             </CardContent>
           </Card>
 
+          {/* 주차별 매출 추이 — 올해 vs 작년 */}
+          <SectionIntro title={`주차별 매출 추이 (올해 vs 작년) — ${view}`} className="mt-6 mb-3" />
+          <Card>
+            <CardContent className="pt-4">
+              <div className="overflow-x-auto">
+                <ComposedChart width={weekChartWidth} height={260}
+                  data={weeks.map((w) => ({ label: w.label, 올해: w.saleAmount, 작년: w.yoy?.lyAmount ?? null }))}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10 }} angle={-40} textAnchor="end" height={60} interval={0} />
+                  <YAxis tickFormatter={(v: number) => fmtMan(v)} tick={{ fontSize: 11 }} width={65} />
+                  <Tooltip formatter={(v: unknown, name: unknown) => [v == null ? "—" : `${fmt(Number(v))}원`, String(name)]} labelFormatter={(l: unknown) => String(l)} />
+                  <Legend />
+                  <Line type="monotone" dataKey="올해" name="올해(2026)" stroke="#0d6e6e" strokeWidth={2} dot={{ r: 2 }} connectNulls />
+                  <Line type="monotone" dataKey="작년" name="작년(2025)" stroke="#b48353" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 2 }} connectNulls />
+                </ComposedChart>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2 text-center">올해(2026) 실선 · 작년(2025) 점선 — 같은 주차 라벨로 매칭 · 금액 부가세 제외(V-)</p>
+            </CardContent>
+          </Card>
+
           {/* 주차별 상세 테이블 */}
           <SectionIntro title="주차별 상세" className="mt-6 mb-3" />
           <Card>
@@ -940,6 +961,25 @@ export default function SalesReportPage() {
             </CardContent>
           </Card>
 
+          {/* 월별 전년 대비 — 2026 vs 2025 */}
+          <SectionIntro title={`월별 전년 대비 (올해 vs 작년) — ${view}`} className="mt-6 mb-3" />
+          <Card>
+            <CardContent className="pt-4">
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={months.map((m) => ({ label: m.label, 올해: m.saleAmount, 작년: m.yoy?.lyAmount ?? 0 }))} barGap={4}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                  <YAxis tickFormatter={(v: number) => fmtMan(v)} tick={{ fontSize: 11 }} width={65} />
+                  <Tooltip formatter={(v: unknown, name: unknown) => [`${fmt(Number(v))}원`, String(name)]} />
+                  <Legend />
+                  <Bar dataKey="올해" name="올해(2026)" fill="#0d6e6e" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="작년" name="작년(2025)" fill="#b48353" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+              <p className="text-xs text-muted-foreground mt-2 text-center">월별 실판매금액 올해(2026) vs 작년(2025) · 금액 부가세 제외(V-)</p>
+            </CardContent>
+          </Card>
+
           {/* 월별 상세 테이블 */}
           <SectionIntro title="월별 판매 진도표" className="mt-6 mb-3" />
           <Card>
@@ -1069,6 +1109,60 @@ export default function SalesReportPage() {
           </table>
         </CardContent>
       </Card>
+
+      {/* ─── 공통: 1R 대분류 매출 — 작년 vs 올해 ─── */}
+      {category1RYoy.length > 0 && (
+        <>
+          <SectionIntro title="1R(정상) 대분류 매출 — 작년 vs 올해 (전체 기간)" className="mt-6 mb-3" />
+          <Card>
+            <CardContent className="pt-4">
+              <ResponsiveContainer width="100%" height={Math.max(240, category1RYoy.length * 40)}>
+                <BarChart data={category1RYoy} layout="vertical" barGap={2} margin={{ left: 8, right: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                  <XAxis type="number" tickFormatter={(v: number) => fmtMan(v)} tick={{ fontSize: 11 }} />
+                  <YAxis type="category" dataKey="main" tick={{ fontSize: 11 }} width={92} />
+                  <Tooltip formatter={(v: unknown, name: unknown) => [`${fmt(Number(v))}원`, String(name)]} />
+                  <Legend />
+                  <Bar dataKey="ly" name="작년(2025)" fill="#b48353" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="curr" name="올해(2026)" fill="#0d6e6e" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+              <div className="overflow-x-auto mt-3">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-muted-foreground text-xs">
+                      <th className="text-left py-2 pr-3">대분류</th>
+                      <th className="text-right py-2 pr-3">올해(2026)</th>
+                      <th className="text-right py-2 pr-3">작년(2025)</th>
+                      <th className="text-right py-2 pr-3">증감액</th>
+                      <th className="text-right py-2 w-20">전년비</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {category1RYoy.map(({ main, curr, ly }) => {
+                      const d = curr - ly;
+                      const pct = ly > 0 ? (d / ly) * 100 : curr > 0 ? 100 : 0;
+                      return (
+                        <tr key={main} className="border-b last:border-0 hover:bg-muted/20">
+                          <td className="py-2 pr-3 font-medium">{main || "미분류"}</td>
+                          <td className="py-2 pr-3 text-right">{fmtMan(curr)}원</td>
+                          <td className="py-2 pr-3 text-right text-muted-foreground">{ly > 0 ? `${fmtMan(ly)}원` : "—"}</td>
+                          <td className={cn("py-2 pr-3 text-right font-medium", d >= 0 ? "text-emerald-600" : "text-red-500")}>{d >= 0 ? "+" : ""}{fmtMan(d)}원</td>
+                          <td className="py-2 text-right">
+                            {ly > 0
+                              ? <span className={cn("font-medium text-xs", pct >= 0 ? "text-emerald-600" : "text-red-500")}>{pct >= 0 ? "+" : ""}{pct.toFixed(1)}%</span>
+                              : <span className="text-muted-foreground text-xs">신규</span>}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
 
       {/* ─── 공통: 1R / 2R ─── */}
       <SectionIntro title="1R / 2R 매출 현황 (전체 기간)" className="mt-6 mb-3" />

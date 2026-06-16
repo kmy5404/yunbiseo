@@ -375,6 +375,15 @@ function computeViewData(
     }))
     .sort((a, b) => b.total - a.total);
 
+  // 1R(정상) 대분류 매출 — 올해 vs 작년 (전체 기간)
+  const cat1RCur = new Map<string, number>();
+  const cat1RLy = new Map<string, number>();
+  for (const r of rows) if (r.roundLabel === "1R" && r.mainCategory) cat1RCur.set(r.mainCategory, (cat1RCur.get(r.mainCategory) ?? 0) + r.saleAmount);
+  for (const r of lyRows) if (r.roundLabel === "1R" && r.mainCategory) cat1RLy.set(r.mainCategory, (cat1RLy.get(r.mainCategory) ?? 0) + r.saleAmount);
+  const category1RYoy = [...new Set([...cat1RCur.keys(), ...cat1RLy.keys()])]
+    .map((main) => ({ main, curr: cat1RCur.get(main) ?? 0, ly: cat1RLy.get(main) ?? 0 }))
+    .sort((a, b) => b.curr - a.curr);
+
   // 1R / 2R 전체 합계
   const r1Sum = sumSales(rows.filter((r) => r.roundLabel === "1R"));
   const r2Sum = sumSales(rows.filter((r) => r.roundLabel === "2R"));
@@ -472,6 +481,7 @@ function computeViewData(
     topProducts1R,
     topProducts2R,
     categoryStats,
+    category1RYoy,
     channelBreakdown,
     weeklyCategories,
     lyWeekCat,
