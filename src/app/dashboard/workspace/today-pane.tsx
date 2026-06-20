@@ -46,6 +46,7 @@ import {
   TASK_DRAG_MIME,
   TodayPaneMiniCalendar,
 } from "./today-pane-mini-calendar";
+import { IndustryNewsSection } from "./industry-news-section";
 
 interface TodayPaneProps {
   projects: Project[];
@@ -693,6 +694,8 @@ export function TodayPane({
           )}
         </Section>
         )}
+
+        <IndustryNewsSection />
       </div>
 
       <ScheduleDialog

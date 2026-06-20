@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
 import { PageHeader, PageShell, SectionIntro } from "@/components/page-shell";
+import { WeatherCalendar } from "./weather-calendar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -409,6 +410,8 @@ export default function StrategyPage() {
           </div>
         </>
       )}
+
+      <WeatherCalendar />
     </PageShell>
   );
 }
