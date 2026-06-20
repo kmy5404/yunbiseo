@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "yunbiseo": {
+      "command": "node",
+      "args": ["C:\\Users\\kmy54\\OneDrive\\바탕 화면\\assistant\\mcp\\dist\\index.js"]
+    }
+  }
+}
