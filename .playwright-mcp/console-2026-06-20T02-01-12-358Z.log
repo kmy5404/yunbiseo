@@ -1,0 +1,312 @@
+[       5ms] [WARNING] Jun-20 11:01:12.363 Couldn't complete metrics measurement for start mark 'session_lifespan' @ https://a.slack-edge.com/bv1-13-br/get-started.fa43bba0e456fabe1f23.primer.min.js:146
+[    2443ms] [LOG] JQMIGRATE: Migrate is installed with logging active, version 3.4.0 @ https://a.slack-edge.com/bv1-13-br/rollup-core_required_libs.3c7098c8e665e53ed903.min.js:128
+[    6267ms] [INFO] Jun-20 11:01:18.624 [BOOT] booted! pri:0 version:1781912819 start_ms:1781920874214 (4410ms ago) @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    6281ms] [WARNING] Jun-20 11:01:18.637 (T00000000) Clogger context could not be determined, using empty context @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    6282ms] [INFO] Jun-20 11:01:18.639 [TRACER] Tracing is not sampled by default for this session. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    6310ms] [WARNING] Error in Optanon wrapper, please review your code. TypeError: Cannot read properties of undefined (reading 'analytics') @ https://cdn.cookielaw.org/scripttemplates/202604.2.0/otBannerSdk.js:6
+[    6321ms] [WARNING] Jun-20 11:01:18.678 TELEMETRY You tried to get a team-specific telemeter but didn’t provide enough context and are getting the generic telemeter instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7271ms] [ERROR] Jun-20 11:01:19.628 Cannot mount app manifest coachmark @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7271ms] [ERROR] Jun-20 11:01:19.629 Cannot mount ai apps coachmark @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7272ms] [INFO] Jun-20 11:01:19.629 [INFO] running without a user @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7283ms] [WARNING] Jun-20 11:01:19.638 TELEMETRY You tried to get a team-specific telemeter but didn’t provide enough context and are getting the generic telemeter instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7292ms] [WARNING] Jun-20 11:01:19.649 TELEMETRY You tried to get a team-specific telemeter but didn’t provide enough context and are getting the generic telemeter instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7294ms] [WARNING] Jun-20 11:01:19.651 TELEMETRY You tried to get a team-specific telemeter but didn’t provide enough context and are getting the generic telemeter instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7305ms] [WARNING] Jun-20 11:01:19.662 TELEMETRY You tried to get a team-specific telemeter but didn’t provide enough context and are getting the generic telemeter instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7344ms] [WARNING] Jun-20 11:01:19.701 (T00000000) [PORTABLE-REACT-MODAL] Unable to find undefined @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7408ms] [WARNING] Jun-20 11:01:19.765 TELEMETRY You tried to get a team-specific telemeter but didn’t provide enough context and are getting the generic telemeter instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7409ms] [INFO] Jun-20 11:01:19.767 [UFM-TEAMS] (T00000000) requesting T00000000 (1) @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7414ms] [ERROR] Jun-20 11:01:19.770 LEGACY-API-TOKEN (T00000000) Falling back to TS.model.api_token on https://api.slack.com/apps?new_app=1 @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7420ms] [WARNING] Jun-20 11:01:19.777 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7426ms] [WARNING] Jun-20 11:01:19.783 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7428ms] [INFO] Jun-20 11:01:19.785 [API-Q] (T00000000) 37c8bb66-1781920879.778 team.info called with reason: UnknownFetchManager @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7428ms] [INFO] Jun-20 11:01:19.786 [API-Q] (T00000000) 37c8bb66-1781920879.778 team.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    7498ms] [INFO] Jun-20 11:01:19.855 [API-Q] (T00000000) 37c8bb66-1781920879.778 team.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    9155ms] [INFO] Jun-20 11:01:21.513 [API-Q] (T00000000) 37c8bb66-1781920879.778 team.info is REJECTED: API not ok not_authed @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    9156ms] [WARNING] Jun-20 11:01:21.514 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    9161ms] [INFO] Jun-20 11:01:21.519 [UFM-TEAMS] (T00000000) received T00000000 (1) @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    9162ms] [WARNING] Jun-20 11:01:21.519 UFM-teams (T00000000) UnknownFetchManager requested 1 objects but received 0. Missing objects: T00000000 @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[    9202ms] [ERROR] Access to XMLHttpRequest at 'https://ibc-flow.techtarget.com/a/gif.gif?actTypeId=31&cid=17821466&r=1781920879110&ref=https%3A%2F%2Fapi.slack.com%2Fapps%3Fnew_app%3D1&version=2.4' from origin 'https://api.slack.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. @ https://api.slack.com/apps?new_app=1:0
+[    9202ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://ibc-flow.techtarget.com/a/gif.gif?actTypeId=31&cid=17821466&r=1781920879110&ref=https%3A%2F%2Fapi.slack.com%2Fapps%3Fnew_app%3D1&version=2.4:0
+[   99044ms] [LOG] DIV c-basic-select Select a workspace @ :0
+[   99044ms] [LOG] DIV c-select_button c-select_button--medium c-select_button--expanded Select a workspace @ :0
+[   99044ms] [LOG] DIV c-select_button__content Select a workspace @ :0
+[   99044ms] [LOG] DIV c-select_options_list__wrapper doyeon @ :0
+[   99044ms] [LOG] DIV c-select_options_list doyeon @ :0
+[   99044ms] [LOG] DIV c-select_options_list__option c-select_options_list__option--active doyeon @ :0
+[  113461ms] [WARNING] Jun-20 11:03:05.817 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[  113463ms] [WARNING] Jun-20 11:03:05.820 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[  113463ms] [INFO] Jun-20 11:03:05.821 [API-Q] (T00000000) 37c8bb66-1781920985.819 apps.manifest.create called with reason: create_app_from_manifest @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[  113464ms] [INFO] Jun-20 11:03:05.821 [API-Q] (T00000000) 37c8bb66-1781920985.819 apps.manifest.create is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[  113474ms] [INFO] Jun-20 11:03:05.831 [API-Q] (T00000000) 37c8bb66-1781920985.819 apps.manifest.create is ACTIVE @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[  113983ms] [INFO] Jun-20 11:03:06.340 [API-Q] (T00000000) 37c8bb66-1781920985.819 apps.manifest.create is RESOLVED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[  113988ms] [INFO] Jun-20 11:03:06.345 [WINDOW-UNLOADING] (T00000000) workspace handling window unloading event @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[  115328ms] [LOG] JQMIGRATE: Migrate is installed with logging active, version 3.4.0 @ https://a.slack-edge.com/bv1-13-br/rollup-core_required_libs.3c7098c8e665e53ed903.min.js:128
+[  119005ms] [INFO] Jun-20 11:03:11.362 [BOOT] booted! pri:0 version:1781912416 start_ms:1781920987406 (3956ms ago) @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119032ms] [INFO] Jun-20 11:03:11.389 [TRACER] Tracing is not sampled by default for this session. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119059ms] [WARNING] Error in Optanon wrapper, please review your code. TypeError: Cannot read properties of undefined (reading 'analytics') @ https://cdn.cookielaw.org/scripttemplates/202604.2.0/otBannerSdk.js:6
+[  119064ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "new-password"): (More info: https://goo.gl/9p2vKq) @ https://api.slack.com/apps/A0BBVG01RQW?created=1:0
+[  119064ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "new-password"): (More info: https://goo.gl/9p2vKq) @ https://api.slack.com/apps/A0BBVG01RQW?created=1:0
+[  119326ms] TypeError: window.lintrk is not a function
+    at <anonymous>:1:8
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1072:429
+    at PR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1074:31)
+    at Nd.OR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1071:92)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:444:187)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at gb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:470)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:390:473)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at k.Tq (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:1286)
+    at uf (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:401:960)
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:861:315
+    at Rz (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:764:1)
+    at Yz.evaluate (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:769:289)
+[  119327ms] TypeError: window.lintrk is not a function
+    at <anonymous>:1:8
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1072:429
+    at PR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1074:31)
+    at Nd.OR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1071:92)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:444:187)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at gb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:470)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:390:473)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at k.Tq (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:1286)
+    at uf (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:401:960)
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:861:315
+    at Rz (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:764:1)
+    at Yz.evaluate (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:769:289)
+[  119330ms] TypeError: window.lintrk is not a function
+    at <anonymous>:1:8
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1072:429
+    at PR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1074:31)
+    at Nd.OR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1071:92)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:444:187)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at gb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:470)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:390:473)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at k.Tq (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:1286)
+    at uf (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:401:960)
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:861:315
+    at Rz (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:764:1)
+    at Yz.evaluate (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:769:289)
+[  119658ms] [INFO] Jun-20 11:03:12.016 [METRICS] Starting timers for metrics collection @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119659ms] [WARNING] Jun-20 11:03:12.017 Couldn't complete metrics measurement for start mark 'navigationStart' @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119730ms] [INFO] Jun-20 11:03:12.087 [INFO] running without a user @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119775ms] [ERROR] Access to XMLHttpRequest at 'https://ibc-flow.techtarget.com/a/gif.gif?actTypeId=31&cid=17821466&r=1781920991618&ref=https%3A%2F%2Fapi.slack.com%2Fapps%2FA0BBVG01RQW%3Fcreated%3D1&version=2.4' from origin 'https://api.slack.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. @ https://api.slack.com/apps/A0BBVG01RQW?created=1:0
+[  119775ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://ibc-flow.techtarget.com/a/gif.gif?actTypeId=31&cid=17821466&r=1781920991618&ref=https%3A%2F%2Fapi.slack.com%2Fapps%2FA0BBVG01RQW%3Fcreated%3D1&version=2.4:0
+[  119777ms] [INFO] Jun-20 11:03:12.134 [UFM-MEMBERS] (T0BBZCU1ZHP) requesting U0BBR6WUE4T (1) @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119785ms] [WARNING] Jun-20 11:03:12.140 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119791ms] [WARNING] Jun-20 11:03:12.148 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119792ms] [INFO] Jun-20 11:03:12.149 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.143 api.getFlannelHttpUrl called with reason: client-needs-valid-flannel-url @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119792ms] [INFO] Jun-20 11:03:12.150 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.143 api.getFlannelHttpUrl is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119826ms] [INFO] Jun-20 11:03:12.183 [UFM-TEAMS] (T0BBZCU1ZHP) requesting T0BBZCU1ZHP (1) @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119828ms] [WARNING] Jun-20 11:03:12.185 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119829ms] [WARNING] Jun-20 11:03:12.186 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119830ms] [INFO] Jun-20 11:03:12.187 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.186 team.info called with reason: UnknownFetchManager @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119830ms] [INFO] Jun-20 11:03:12.188 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.186 team.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119851ms] [WARNING] Jun-20 11:03:12.208 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119853ms] [WARNING] Jun-20 11:03:12.210 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119854ms] [INFO] Jun-20 11:03:12.211 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.209 developer.apps.appLevelTokens.list called with reason: list_app_level_tokens @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119854ms] [INFO] Jun-20 11:03:12.212 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.209 developer.apps.appLevelTokens.list is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  119883ms] [WARNING] Jun-20 11:03:12.240 (T0BBZCU1ZHP) [PORTABLE-REACT-MODAL] Unable to find undefined @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120043ms] [INFO] Jun-20 11:03:12.401 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.143 api.getFlannelHttpUrl is ACTIVE @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120044ms] [INFO] Jun-20 11:03:12.401 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.186 team.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120045ms] [INFO] Jun-20 11:03:12.402 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.209 developer.apps.appLevelTokens.list is ACTIVE @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120271ms] [INFO] Jun-20 11:03:12.629 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.186 team.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120273ms] [INFO] Jun-20 11:03:12.630 [UFM-TEAMS] (T0BBZCU1ZHP) received T0BBZCU1ZHP (1) @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120414ms] [INFO] Jun-20 11:03:12.771 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.209 developer.apps.appLevelTokens.list is RESOLVED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120419ms] [INFO] Jun-20 11:03:12.777 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781920992.143 api.getFlannelHttpUrl is RESOLVED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120421ms] [WARNING] Jun-20 11:03:12.778 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120422ms] [WARNING] Jun-20 11:03:12.780 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120423ms] [INFO] Jun-20 11:03:12.780 [API-Q] (T0BBZCU1ZHP) noversion-1781920992.779 Flannel users/info called with reason: flannel-call:users/info @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120423ms] [INFO] Jun-20 11:03:12.781 [API-Q] (T0BBZCU1ZHP) noversion-1781920992.779 Flannel users/info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  120424ms] [INFO] Jun-20 11:03:12.782 [API-Q] (T0BBZCU1ZHP) noversion-1781920992.779 Flannel users/info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  121281ms] [INFO] Jun-20 11:03:13.638 [API-Q] (T0BBZCU1ZHP) noversion-1781920992.779 Flannel users/info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  121283ms] [INFO] Jun-20 11:03:13.641 [UFM-MEMBERS] (T0BBZCU1ZHP) received U0BBR6WUE4T (1) @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  137033ms] [WARNING] Jun-20 11:03:29.388 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  137034ms] [WARNING] Jun-20 11:03:29.391 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  137035ms] [INFO] Jun-20 11:03:29.392 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781921009.390 users.prefs.set called with reason: prefs-api/setUserPrefByApi @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  137036ms] [INFO] Jun-20 11:03:29.393 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781921009.390 users.prefs.set is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  137049ms] [INFO] Jun-20 11:03:29.406 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781921009.390 users.prefs.set is ACTIVE @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  137439ms] [INFO] Jun-20 11:03:29.797 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781921009.390 users.prefs.set is RESOLVED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  152046ms] [ERROR] Access to XMLHttpRequest at 'https://slack.com/clog/track/' from origin 'https://api.slack.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. @ https://api.slack.com/apps/A0BBVG01RQW?created=1:0
+[  152047ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://slack.com/clog/track/:0
+[  158021ms] [WARNING] Jun-20 11:03:50.378 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  158022ms] [WARNING] Jun-20 11:03:50.379 TRACES You tried to get a team-specific tracer but didn’t provide enough context and are getting the generic tracer instead which is likely not what you want. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  158023ms] [INFO] Jun-20 11:03:50.380 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781921030.378 users.prefs.set called with reason: prefs-api/setUserPrefByApi @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  158024ms] [INFO] Jun-20 11:03:50.381 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781921030.378 users.prefs.set is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  158045ms] [INFO] Jun-20 11:03:50.403 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781921030.378 users.prefs.set is ACTIVE @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  159899ms] [INFO] Jun-20 11:03:52.257 [API-Q] (T0BBZCU1ZHP) dbcf19a1-1781921030.378 users.prefs.set is RESOLVED @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  215798ms] [WARNING] Jun-20 11:04:48.155 Couldn't complete metrics measurement for start mark 'session_lifespan' @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  215798ms] [WARNING] Jun-20 11:04:48.156 Couldn't complete metrics measurement for start mark 'session_lifespan' @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  215804ms] [INFO] Jun-20 11:04:48.160 [WINDOW-UNLOADING] (T0BBZCU1ZHP) workspace handling window unloading event @ https://a.slack-edge.com/bv1-13-br/modern.vendor.338c9a61a4374ab107ad.min.js:386
+[  217328ms] [INFO] Jun-20 11:04:49.684 [METRICS] Starting timers for metrics collection @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218372ms] [INFO] Jun-20 11:04:50.729 [APP] app-settings @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218372ms] [INFO] Jun-20 11:04:50.730 [DATE/TIME] 1781921090730 Sat Jun 20 2026 11:04:50 GMT+0900 (한국 표준시) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218373ms] [INFO] Jun-20 11:04:50.730 [VERSION] version_hash: dbcf19a10bebe83c6a1db8b01d5b3829ad3a9d8a @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218373ms] [INFO] Jun-20 11:04:50.731 [VERSION] version_ts: 1781912860 @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218373ms] [INFO] Jun-20 11:04:50.731 [VERSION] min_version_data_ts: 1722374725 @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218374ms] [INFO] Jun-20 11:04:50.731 [URL] https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/oauth @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218378ms] [INFO] Jun-20 11:04:50.735 [AUTH] Need to re-fetch auth (sc=true, psc=NaN, csc=1781920838, mfc=true, lf=0, mf=1635006011, sae=false) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218381ms] [INFO] Jun-20 11:04:50.737 [AUTH] fetchAuthAndReturnToUrl: auth fetch times: 1781921090737 @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218383ms] [INFO] Jun-20 11:04:50.740 [AUTH] fetchAuthAndReturnToUrl: will return to /app-settings/T0BBZCU1ZHP/A0BBVG01RQW/oauth @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218383ms] [INFO] Jun-20 11:04:50.741 [AUTH] fetchAuthAndReturnToUrl: fetching credentials with iframe at /auth?app=app-settings&return_to=%2Fapp-settings%2FT0BBZCU1ZHP%2FA0BBVG01RQW%2Foauth&teams= @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218413ms] [LOG] [WD] All assets have reported back; s: 6; f: 0 @ https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/oauth:0
+[  218936ms] [LOG] [AUTH] credentials are ready @ https://app.slack.com/auth?app=app-settings&return_to=%2Fapp-settings%2FT0BBZCU1ZHP%2FA0BBVG01RQW%2Foauth&teams=&iframe=1:3
+[  218941ms] [INFO] Jun-20 11:04:51.298 [AUTH] credentials are ready ({"added":["T0BBZCU1ZHP"],"changed":[],"removed":[],"pending":[],"isNoOp":false,"areChangedTeamsIncompatible":true}) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218942ms] [INFO] Jun-20 11:04:51.299 [LOCAL-CONFIG] ingestIncomingConfig(): processing 614 bytes of data @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218943ms] [INFO] Jun-20 11:04:51.301 [LOCAL-CONFIG] ingestIncomingConfig(): teams before: (none), teams now: T0BBZCU1ZHP:U0BBR6WUE4T @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218946ms] [INFO] Jun-20 11:04:51.303 [BOOT] Initial team ID: T0BBZCU1ZHP @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218952ms] [INFO] Jun-20 11:04:51.309 [TRACER] Tracing is not sampled by default for this team. @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218991ms] [INFO] Jun-20 11:04:51.348 [TRACER] Tracing is sampled by default for this session. @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218997ms] [INFO] Jun-20 11:04:51.354 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.346 api.features called @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  218998ms] [INFO] Jun-20 11:04:51.355 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.346 api.features is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219004ms] [INFO] Jun-20 11:04:51.361 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.360 experiments.getByUser called @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219004ms] [INFO] Jun-20 11:04:51.361 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.360 experiments.getByUser is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219009ms] [INFO] Jun-20 11:04:51.366 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.364 users.prefs.get called @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219009ms] [INFO] Jun-20 11:04:51.367 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.364 users.prefs.get is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219011ms] [INFO] Jun-20 11:04:51.368 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.368 users.info called @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219012ms] [INFO] Jun-20 11:04:51.369 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.368 users.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219219ms] [INFO] Jun-20 11:04:51.576 [EMOJI_TRANSLATION] Emoji translations not yet loaded for locale @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219330ms] [INFO] Jun-20 11:04:51.688 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.346 api.features is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219336ms] [INFO] Jun-20 11:04:51.694 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.360 experiments.getByUser is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219354ms] [INFO] Jun-20 11:04:51.712 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.364 users.prefs.get is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219359ms] [INFO] Jun-20 11:04:51.717 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.368 users.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  219994ms] [INFO] Jun-20 11:04:52.351 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.346 api.features is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  220003ms] [INFO] Jun-20 11:04:52.360 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.368 users.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  220077ms] [INFO] Jun-20 11:04:52.434 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.364 users.prefs.get is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223388ms] [LOG] [WD] All assets have reported back; s: 14; f: 0 @ https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/oauth:0
+[  223395ms] [INFO] Jun-20 11:04:55.752 [BOOT-QUEUE] T0BBZCU1ZHP noversion-1781921091.360 experiments.getByUser is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223845ms] [INFO] Jun-20 11:04:56.202 [UFM-MEMBERS] (T0BBZCU1ZHP) requesting U0BBR6WUE4T (1) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223861ms] [INFO] Jun-20 11:04:56.211 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.209 api.getFlannelHttpUrl called with reason: client-needs-valid-flannel-url @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223861ms] [INFO] Jun-20 11:04:56.219 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.209 api.getFlannelHttpUrl is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223865ms] [INFO] Jun-20 11:04:56.222 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.209 api.getFlannelHttpUrl is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223870ms] [INFO] Jun-20 11:04:56.226 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.225 developer.apps.info called with reason: fetch_app_info_by_id @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223871ms] [INFO] Jun-20 11:04:56.228 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.225 developer.apps.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223872ms] [INFO] Jun-20 11:04:56.230 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.225 developer.apps.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223875ms] [INFO] Jun-20 11:04:56.232 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.231 developer.apps.beta.info called with reason: fetch_beta_app_info_by_id @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223875ms] [INFO] Jun-20 11:04:56.232 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.231 developer.apps.beta.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223877ms] [INFO] Jun-20 11:04:56.234 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.231 developer.apps.beta.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223878ms] [INFO] Jun-20 11:04:56.235 [UFM-APPSUBMISSIONS] (T0BBZCU1ZHP) requesting A0BBVG01RQW (1) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223882ms] [INFO] Jun-20 11:04:56.239 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.239 developer.appdirectory.submissions.info called with reason: fetch_app_submission_info_by_id @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223883ms] [INFO] Jun-20 11:04:56.240 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.239 developer.appdirectory.submissions.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223885ms] [INFO] Jun-20 11:04:56.242 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.239 developer.appdirectory.submissions.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223886ms] [INFO] Jun-20 11:04:56.243 [UFM-TEAMS] (T0BBZCU1ZHP) requesting T0BBZCU1ZHP (1) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223888ms] [INFO] Jun-20 11:04:56.245 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.244 team.info called with reason: UnknownFetchManager @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223889ms] [INFO] Jun-20 11:04:56.246 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.244 team.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  223890ms] [INFO] Jun-20 11:04:56.248 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.244 team.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224284ms] [INFO] Jun-20 11:04:56.641 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.209 api.getFlannelHttpUrl is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224289ms] [INFO] Jun-20 11:04:56.645 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.645 Flannel users/info called with reason: flannel-call:users/info @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224291ms] [INFO] Jun-20 11:04:56.649 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.645 Flannel users/info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224294ms] [INFO] Jun-20 11:04:56.651 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.645 Flannel users/info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224296ms] [INFO] Jun-20 11:04:56.653 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.244 team.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224299ms] [INFO] Jun-20 11:04:56.656 [UFM-TEAMS] (T0BBZCU1ZHP) received T0BBZCU1ZHP (1) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224309ms] [INFO] Jun-20 11:04:56.666 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.231 developer.apps.beta.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224315ms] [INFO] Jun-20 11:04:56.672 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.225 developer.apps.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224320ms] [INFO] Jun-20 11:04:56.677 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.239 developer.appdirectory.submissions.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224321ms] [INFO] Jun-20 11:04:56.678 [UFM-APPSUBMISSIONS] (T0BBZCU1ZHP) received A0BBVG01RQW (1) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224350ms] [INFO] Jun-20 11:04:56.707 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.645 Flannel users/info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224352ms] [INFO] Jun-20 11:04:56.709 [UFM-MEMBERS] (T0BBZCU1ZHP) received U0BBR6WUE4T (1) @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224363ms] [INFO] Jun-20 11:04:56.720 [GS_REQUEST] (T0BBZCU1ZHP) received a user_change_subscribe_request call while we are not connected; deferring @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224365ms] [INFO] Jun-20 11:04:56.722 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.722 Flannel users/info called with reason: flannel-call:users/info @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224365ms] [INFO] Jun-20 11:04:56.722 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.722 Flannel users/info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224367ms] [INFO] Jun-20 11:04:56.724 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.722 Flannel users/info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224415ms] [INFO] Jun-20 11:04:56.772 [API-Q] (T0BBZCU1ZHP) noversion-1781921096.722 Flannel users/info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224891ms] [INFO] Jun-20 11:04:57.247 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.247 developer.apps.config.listInstalledScopes called with reason: app_config_reinstall_banner @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224893ms] [INFO] Jun-20 11:04:57.250 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.247 developer.apps.config.listInstalledScopes is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224896ms] [INFO] Jun-20 11:04:57.253 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.253 developer.apps.scope.list called with reason: app_submission_nav @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224897ms] [INFO] Jun-20 11:04:57.255 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.253 developer.apps.scope.list is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224902ms] [INFO] Jun-20 11:04:57.258 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.258 developer.apps.info called with reason: developer-fetchAppInfo @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224903ms] [INFO] Jun-20 11:04:57.260 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.258 developer.apps.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224939ms] [INFO] Jun-20 11:04:57.296 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.247 developer.apps.config.listInstalledScopes is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224940ms] [INFO] Jun-20 11:04:57.297 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.253 developer.apps.scope.list is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224941ms] [INFO] Jun-20 11:04:57.298 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.258 developer.apps.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224956ms] [INFO] Jun-20 11:04:57.313 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.313 developer.appdirectory.submissions.info called with reason: fetch_app_submission_info_by_id @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224958ms] [INFO] Jun-20 11:04:57.314 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.313 developer.appdirectory.submissions.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  224961ms] [INFO] Jun-20 11:04:57.319 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.313 developer.appdirectory.submissions.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225309ms] [INFO] Jun-20 11:04:57.666 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.247 developer.apps.config.listInstalledScopes is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225370ms] [INFO] Jun-20 11:04:57.728 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.258 developer.apps.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225373ms] [INFO] Jun-20 11:04:57.730 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.730 developer.apps.scope.list called with reason: oauth-permissions-page @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225374ms] [INFO] Jun-20 11:04:57.731 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.730 developer.apps.scope.list is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225376ms] [INFO] Jun-20 11:04:57.733 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.733 developer.apps.oauth.getTokens called with reason: get-tokens-fetcher @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225376ms] [INFO] Jun-20 11:04:57.734 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.733 developer.apps.oauth.getTokens is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225379ms] [INFO] Jun-20 11:04:57.736 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.736 developer.apps.oauth.getAppStatus called with reason: get-app-status-fetcher @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225380ms] [INFO] Jun-20 11:04:57.737 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.736 developer.apps.oauth.getAppStatus is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225383ms] [INFO] Jun-20 11:04:57.740 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.730 developer.apps.scope.list is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225385ms] [INFO] Jun-20 11:04:57.742 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.733 developer.apps.oauth.getTokens is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225387ms] [INFO] Jun-20 11:04:57.744 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.736 developer.apps.oauth.getAppStatus is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225454ms] [INFO] Jun-20 11:04:57.812 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.313 developer.appdirectory.submissions.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225768ms] [INFO] Jun-20 11:04:58.125 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.733 developer.apps.oauth.getTokens is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225770ms] [INFO] Jun-20 11:04:58.128 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.736 developer.apps.oauth.getAppStatus is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  225953ms] [INFO] Jun-20 11:04:58.311 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.253 developer.apps.scope.list is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  226066ms] [INFO] Jun-20 11:04:58.423 [API-Q] (T0BBZCU1ZHP) noversion-1781921097.730 developer.apps.scope.list is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  283471ms] [INFO] Jun-20 11:05:55.827 [API-Q] (T0BBZCU1ZHP) noversion-1781921155.825 developer.apps.scope.update called with reason: developer-actions-api/updateAppScopes @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  283472ms] [INFO] Jun-20 11:05:55.829 [API-Q] (T0BBZCU1ZHP) noversion-1781921155.825 developer.apps.scope.update is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  283492ms] [INFO] Jun-20 11:05:55.850 [API-Q] (T0BBZCU1ZHP) noversion-1781921155.825 developer.apps.scope.update is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  284397ms] [INFO] Jun-20 11:05:56.755 [API-Q] (T0BBZCU1ZHP) noversion-1781921155.825 developer.apps.scope.update is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  284401ms] [INFO] Jun-20 11:05:56.758 [API-Q] (T0BBZCU1ZHP) noversion-1781921156.757 developer.apps.info called with reason: fetch_app_info_by_id @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  284401ms] [INFO] Jun-20 11:05:56.758 [API-Q] (T0BBZCU1ZHP) noversion-1781921156.757 developer.apps.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  284403ms] [INFO] Jun-20 11:05:56.760 [API-Q] (T0BBZCU1ZHP) noversion-1781921156.757 developer.apps.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  284793ms] [INFO] Jun-20 11:05:57.150 [API-Q] (T0BBZCU1ZHP) noversion-1781921156.757 developer.apps.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  284796ms] [INFO] Jun-20 11:05:57.153 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.153 developer.apps.info called with reason: developer-fetchAppInfo @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  284796ms] [INFO] Jun-20 11:05:57.153 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.153 developer.apps.info is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  284798ms] [INFO] Jun-20 11:05:57.155 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.153 developer.apps.info is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285215ms] [INFO] Jun-20 11:05:57.572 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.153 developer.apps.info is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285220ms] [INFO] Jun-20 11:05:57.577 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.577 developer.apps.scope.list called with reason: oauth-permissions-page @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285220ms] [INFO] Jun-20 11:05:57.578 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.577 developer.apps.scope.list is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285222ms] [INFO] Jun-20 11:05:57.579 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.579 developer.apps.oauth.getTokens called with reason: get-tokens-fetcher @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285223ms] [INFO] Jun-20 11:05:57.580 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.579 developer.apps.oauth.getTokens is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285225ms] [INFO] Jun-20 11:05:57.582 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.582 developer.apps.oauth.getAppStatus called with reason: get-app-status-fetcher @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285225ms] [INFO] Jun-20 11:05:57.583 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.582 developer.apps.oauth.getAppStatus is ENQUEUED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285227ms] [INFO] Jun-20 11:05:57.585 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.577 developer.apps.scope.list is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285229ms] [INFO] Jun-20 11:05:57.586 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.579 developer.apps.oauth.getTokens is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285231ms] [INFO] Jun-20 11:05:57.589 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.582 developer.apps.oauth.getAppStatus is ACTIVE @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285606ms] [INFO] Jun-20 11:05:57.964 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.579 developer.apps.oauth.getTokens is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285609ms] [INFO] Jun-20 11:05:57.966 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.582 developer.apps.oauth.getAppStatus is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  285919ms] [INFO] Jun-20 11:05:58.276 [API-Q] (T0BBZCU1ZHP) noversion-1781921157.577 developer.apps.scope.list is RESOLVED @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  314906ms] [WARNING] Jun-20 11:06:27.264 Couldn't complete metrics measurement for start mark 'session_lifespan' @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  314907ms] [WARNING] Jun-20 11:06:27.264 Couldn't complete metrics measurement for start mark 'session_lifespan' @ https://a.slack-edge.com/bv1-13-br/gantry-v2-shared.464ff8fe94a6bddb533e.min.js?cacheKey=gantry-1781912860:0
+[  342115ms] [INFO] Jun-20 11:06:54.471 [TRACER] Tracing is not sampled by default for this session. @ https://a.slack-edge.com/bv1-13-br/modern.vendor.485c1526a8c04a946af6.min.js:386
+[  342166ms] [WARNING] Error in Optanon wrapper, please review your code. TypeError: Cannot read properties of undefined (reading 'analytics') @ https://cdn.cookielaw.org/scripttemplates/202604.2.0/otBannerSdk.js:6
+[  372561ms] TypeError: window.lintrk is not a function
+    at <anonymous>:1:8
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1072:429
+    at PR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1074:31)
+    at Nd.OR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1071:92)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:444:187)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at gb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:470)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:390:473)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at k.Tq (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:1286)
+    at uf (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:401:960)
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:861:315
+    at Rz (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:764:1)
+    at Yz.evaluate (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:769:289)
+[  372571ms] TypeError: window.lintrk is not a function
+    at <anonymous>:1:8
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1072:429
+    at PR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1074:31)
+    at Nd.OR (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:1071:92)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:444:187)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at gb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:470)
+    at Nd.<anonymous> (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:390:473)
+    at k.apply (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:366:466)
+    at hb (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:719)
+    at k.Tq (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:328:1286)
+    at uf (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:401:960)
+    at https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:861:315
+    at Rz (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:764:1)
+    at Yz.evaluate (https://www.googletagmanager.com/gtm.js?id=GTM-KH2LPK:769:289)

@@ -14,6 +14,7 @@ export function AddDeploymentDialog() {
     state: "READY",
     target: "production",
     deployed_at: new Date().toISOString().slice(0, 16),
+    project_name: "assistant",
   });
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
@@ -36,6 +37,7 @@ export function AddDeploymentDialog() {
         state: "READY",
         target: "production",
         deployed_at: new Date().toISOString().slice(0, 16),
+        project_name: "assistant",
       });
     });
   }
@@ -93,6 +95,21 @@ export function AddDeploymentDialog() {
               required
               className="mt-1 w-full resize-none rounded-xl border border-border/60 bg-background/80 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
+          </label>
+
+          <label className="block">
+            <span className="text-xs font-medium text-muted-foreground">프로젝트</span>
+            <select
+              name="project_name"
+              value={form.project_name}
+              onChange={handleChange}
+              className="mt-1 w-full rounded-xl border border-border/60 bg-background/80 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            >
+              <option value="assistant">윤비서 (assistant)</option>
+              <option value="kids-weekend">아이랑 주말 (kids-weekend)</option>
+              <option value="kang-doyeon-portfolio">포트폴리오 (kang-doyeon-portfolio)</option>
+              <option value="claude-code-windows-guide">Claude 가이드</option>
+            </select>
           </label>
 
           <label className="block">

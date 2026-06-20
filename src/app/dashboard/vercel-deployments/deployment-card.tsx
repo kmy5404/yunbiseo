@@ -5,6 +5,13 @@ import { Check, ExternalLink, Pencil, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { saveMemo, deleteDeployment } from "./actions";
 
+const PROJECT_COLORS: Record<string, string> = {
+  assistant: "bg-teal-50 text-teal-700 border-teal-200",
+  "kids-weekend": "bg-violet-50 text-violet-700 border-violet-200",
+  "kang-doyeon-portfolio": "bg-amber-50 text-amber-700 border-amber-200",
+  "claude-code-windows-guide": "bg-sky-50 text-sky-700 border-sky-200",
+};
+
 interface DeploymentNote {
   id: string;
   deployment_id: string;
@@ -14,6 +21,7 @@ interface DeploymentNote {
   target: string | null;
   deployed_at: string | null;
   memo: string | null;
+  project_name: string | null;
 }
 
 function StateBadge({ state }: { state: string | null }) {
@@ -69,12 +77,17 @@ export function DeploymentCard({ item }: { item: DeploymentNote }) {
   }
 
   const shortId = item.deployment_id.replace("dpl_", "").slice(0, 8);
+  const projectName = item.project_name ?? "unknown";
+  const projectColorCls = PROJECT_COLORS[projectName] ?? "bg-gray-50 text-gray-600 border-gray-200";
 
   return (
     <div className="rounded-2xl border border-border/60 bg-white/80 p-4 shadow-sm backdrop-blur-sm space-y-2">
       {/* 헤더 행 */}
       <div className="flex flex-wrap items-start gap-2">
         <StateBadge state={item.state} />
+        <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-medium", projectColorCls)}>
+          {projectName}
+        </span>
         <span className="font-mono text-[10px] text-muted-foreground pt-0.5">{shortId}…</span>
         <span className="text-[11px] text-muted-foreground pt-0.5 ml-auto">{formatDate(item.deployed_at)}</span>
       </div>

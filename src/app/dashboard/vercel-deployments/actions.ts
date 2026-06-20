@@ -20,6 +20,7 @@ export async function addDeployment(data: {
   state: string;
   target: string;
   deployed_at: string;
+  project_name: string;
 }) {
   const supabase = await createClient();
   const { error } = await supabase

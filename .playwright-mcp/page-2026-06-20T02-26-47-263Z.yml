@@ -1,0 +1,326 @@
+- generic [ref=e1]:
+  - generic [ref=e4]:
+    - application [ref=e6]
+    - toolbar "내역 탐색" [ref=e8]:
+      - generic [ref=e10]:
+        - generic [ref=e13]:
+          - generic [ref=e14]:
+            - button "내역으로 돌아가기" [disabled] [ref=e15]:
+              - img [ref=e16]
+            - button "내역에서 앞으로 가기" [disabled] [ref=e18]:
+              - img [ref=e19]
+          - button "내역 표시" [ref=e22] [cursor=pointer]:
+            - img [ref=e23]
+        - button "검색" [ref=e27] [cursor=pointer]:
+          - img [ref=e29]
+          - generic [ref=e31]: 무엇을 찾고 있는지 설명해 주세요
+        - generic [ref=e32]:
+          - button "Chat with Slackbot AI" [ref=e38] [cursor=pointer]:
+            - img [ref=e40]
+          - button "도움말" [ref=e44] [cursor=pointer]:
+            - img [ref=e45]
+    - tabpanel "doyeon" [ref=e48]:
+      - generic [ref=e49]:
+        - button "워크스페이스 전환...(doyeon)" [ref=e52] [cursor=pointer]:
+          - img [ref=e53]: D
+        - tablist "doyeon" [ref=e56]:
+          - tab "홈" [selected] [ref=e58] [cursor=pointer]:
+            - generic [ref=e59]:
+              - img [ref=e63]
+              - generic [ref=e65]: 홈
+              - generic: "1"
+          - tab "파일" [ref=e66] [cursor=pointer]:
+            - generic [ref=e67]:
+              - img [ref=e70]
+              - generic [ref=e73]: 파일
+              - generic: "2"
+          - tab "더 보기..." [ref=e74] [cursor=pointer]:
+            - generic [ref=e75]:
+              - img [ref=e78]
+              - generic [ref=e81]: 더 보기
+              - generic: "0"
+      - generic [ref=e85]:
+        - tabpanel "홈" [ref=e86]:
+          - generic [ref=e88]:
+            - group "홈" [ref=e89]:
+              - generic [ref=e91]:
+                - toolbar "작업" [ref=e92]:
+                  - button "doyeon 작업" [ref=e95] [cursor=pointer]:
+                    - generic [ref=e96]: doyeon
+                    - img "caret-down" [ref=e97]
+                  - generic [ref=e99]:
+                    - button "내 사이드바 관리" [ref=e100] [cursor=pointer]:
+                      - img [ref=e101]
+                    - button "새 메시지" [ref=e104] [cursor=pointer]:
+                      - img [ref=e105]
+                - button "Slack Pro 50% 할인 7일간 유효한 혜택" [ref=e110] [cursor=pointer]:
+                  - img [ref=e112]
+                  - generic [ref=e114]:
+                    - generic [ref=e115]: Slack Pro 50% 할인
+                    - generic [ref=e116]: 7일간 유효한 혜택
+                - generic [ref=e117]:
+                  - generic [ref=e118]:
+                    - generic:
+                      - tree "채널 및 다이렉트 메시지" [ref=e119]:
+                        - treeitem "허들" [level=1] [ref=e120] [cursor=pointer]:
+                          - generic [ref=e123]:
+                            - generic [ref=e124]: 
+                            - generic [ref=e125]: 허들
+                        - treeitem "채널" [expanded] [level=1] [ref=e128]:
+                          - button [ref=e132] [cursor=pointer]:
+                            - generic [ref=e133]:
+                              - img [ref=e135]
+                              - img [ref=e138]
+                            - generic [ref=e141]: 채널
+                          - group:
+                            - treeitem "새-채널" [level=2] [ref=e142] [cursor=pointer]:
+                              - generic [ref=e143]:
+                                - img [ref=e145]
+                                - generic [ref=e147]: 새-채널
+                            - treeitem "소셜" [level=2] [ref=e148] [cursor=pointer]:
+                              - generic [ref=e149]:
+                                - img [ref=e151]
+                                - generic [ref=e153]: 소셜
+                            - treeitem "assistant" [level=2] [ref=e154] [cursor=pointer]:
+                              - generic [ref=e155]:
+                                - img [ref=e157]
+                                - generic [ref=e159]: assistant
+                            - treeitem "doyeon-전체" [level=2] [ref=e160] [cursor=pointer]:
+                              - generic [ref=e161]:
+                                - img [ref=e163]
+                                - generic [ref=e165]: doyeon-전체
+                            - treeitem "채널 추가" [level=2] [ref=e166] [cursor=pointer]:
+                              - button "채널 추가" [ref=e168]:
+                                - generic [ref=e169]:
+                                  - generic [ref=e170]: 
+                                  - generic [ref=e171]: 채널 추가
+                        - treeitem "다이렉트 메시지" [expanded] [level=1] [ref=e172]:
+                          - button [ref=e176] [cursor=pointer]:
+                            - generic [ref=e177]:
+                              - img [ref=e179]
+                              - img [ref=e182]
+                            - generic [ref=e185]: 다이렉트 메시지
+                          - group:
+                            - treeitem "온라인, 알림 스누즈됨 DO나" [level=2] [ref=e186] [cursor=pointer]:
+                              - generic [ref=e187]:
+                                - generic [ref=e189]:
+                                  - img [ref=e190]
+                                  - img [ref=e192]
+                                  - img "온라인, 알림 스누즈됨" [ref=e194]
+                                - generic [ref=e196]: DO나
+                            - treeitem "사용자 초대" [level=2] [ref=e197] [cursor=pointer]:
+                              - generic [ref=e199]:
+                                - generic [ref=e200]: 
+                                - generic [ref=e201]: 사용자 초대
+                        - treeitem "앱" [expanded] [level=1] [ref=e202]:
+                          - button [ref=e206] [cursor=pointer]:
+                            - generic [ref=e207]:
+                              - img [ref=e209]
+                              - img [ref=e212]
+                            - generic [ref=e215]: 앱
+                          - group:
+                            - treeitem "Slack" [level=2] [ref=e216] [cursor=pointer]:
+                              - generic [ref=e217]:
+                                - generic [ref=e219]:
+                                  - img [ref=e220]
+                                  - img [ref=e222]
+                                - generic [ref=e223]: Slack
+                                - generic [ref=e225]: "1"
+                            - treeitem "윤비서 알림" [level=2] [ref=e226] [cursor=pointer]:
+                              - generic [ref=e227]:
+                                - img [ref=e231]
+                                - generic [ref=e232]: 윤비서 알림
+                      - button "읽지 않은 멘션" [ref=e234] [cursor=pointer]:
+                        - img [ref=e236]
+                        - text: 읽지 않은 멘션
+                  - generic [ref=e239]:
+                    - generic [ref=e240]: Slack은 함께 사용할 때 더 효과적입니다.
+                    - button "팀원 초대하기" [ref=e241] [cursor=pointer]:
+                      - img [ref=e243]
+                      - text: 팀원 초대하기
+            - slider "사이드바 너비" [ref=e245]: "230"
+          - group "doyeon-전체 채널" [ref=e249]:
+            - generic [ref=e250]:
+              - toolbar "기본 보기 작업" [ref=e251]:
+                - button "채널 이동" [ref=e254] [cursor=pointer]:
+                  - img [ref=e255]
+                - button "#doyeon-전체에 대한 채널 세부정보" [ref=e258] [cursor=pointer]:
+                  - generic [ref=e259]:
+                    - img [ref=e261]
+                    - generic [ref=e263]: doyeon-전체
+                - generic [ref=e264]:
+                  - button "팀원 초대하기" [ref=e266] [cursor=pointer]:
+                    - img [ref=e268]
+                    - text: 팀원 초대하기
+                  - generic [ref=e272]:
+                    - img [ref=e273]
+                    - button "doyeon-전체 채널에서 허들 시작" [ref=e274] [cursor=pointer]:
+                      - img [ref=e275]
+                      - generic [ref=e277]: 허들
+                    - button "허들 옵션 더 보기" [ref=e279] [cursor=pointer]:
+                      - img [ref=e280]
+                  - button "알림 편집" [ref=e282] [cursor=pointer]:
+                    - img [ref=e284]
+                  - button "채널 내에서 검색" [ref=e288] [cursor=pointer]:
+                    - img [ref=e289]
+                  - button "채널 작업 더 보기" [ref=e291] [cursor=pointer]:
+                    - img [ref=e292]
+              - tablist "doyeon-전체 보기" [ref=e297]:
+                - tab "메시지" [selected] [ref=e298] [cursor=pointer]:
+                  - generic [ref=e301]:
+                    - img [ref=e303]
+                    - generic [ref=e305]: 메시지
+                - tab "캔버스 추가" [ref=e309] [cursor=pointer]:
+                  - generic [ref=e312]:
+                    - img [ref=e314]
+                    - generic [ref=e316]: 캔버스 추가
+                - button "채널 탭 추가 및 편집" [ref=e318] [cursor=pointer]:
+                  - img [ref=e322]
+              - generic [ref=e324]: 캔버스
+              - generic [ref=e325]: 리스트
+              - generic [ref=e326]: 폴더
+              - generic [ref=e328]:
+                - generic [ref=e330]:
+                  - generic:
+                    - listitem [ref=e331]:
+                      - generic [ref=e332]:
+                        - generic [ref=e333]:
+                          - heading "doyeon-전체에 모두가 있습니다" [level=1] [ref=e334]:
+                            - generic [ref=e336]:
+                              - img [ref=e338]
+                              - generic [ref=e341]: doyeon-전체
+                            - text: 에 모두가 있습니다
+                          - paragraph [ref=e342]: 공지와 회사 뉴스, 향후 이벤트 또는 칭찬받아야 하는 팀원에 대한 업데이트를 공유하세요. ⭐
+                        - generic [ref=e344]:
+                          - generic [ref=e346]:
+                            - button "회사 핸드북 추가" [ref=e349] [cursor=pointer]:
+                              - generic [ref=e350]:
+                                - paragraph [ref=e351]:
+                                  - generic [ref=e352]: 회사 핸드북 추가
+                                - paragraph [ref=e353]: 캔버스 템플릿
+                              - img "회사 핸드북 템플릿 미리보기" [ref=e354]
+                            - button "환영 메시지 맞춤화" [ref=e357] [cursor=pointer]:
+                              - generic [ref=e358]:
+                                - paragraph [ref=e359]:
+                                  - generic [ref=e360]: 환영 메시지 맞춤화
+                                - paragraph [ref=e361]: 짧은 비디오 클립 기록
+                              - img "손을 흔들며 인사하는 여성" [ref=e362]
+                            - button "팀원 초대하기" [ref=e365] [cursor=pointer]:
+                              - generic [ref=e366]:
+                                - paragraph [ref=e367]:
+                                  - generic [ref=e368]: 팀원 초대하기
+                                - paragraph [ref=e369]: 전체 팀 추가
+                              - img "다양한 사람들의 아바타" [ref=e370]
+                          - generic:
+                            - button "left 스크롤":
+                              - img
+                          - generic:
+                            - button "right 스크롤":
+                              - img
+                    - listitem [ref=e371]:
+                      - button "날짜로 이동" [ref=e372] [cursor=pointer]:
+                        - text: 오늘
+                        - img [ref=e374]
+                    - listitem [ref=e376]
+                    - 'listitem "DO: #doyeon-전체에 참여했습니다. 오전 10:52." [ref=e379]':
+                      - document [ref=e380]:
+                        - generic [ref=e382]:
+                          - button [ref=e383] [cursor=pointer]:
+                            - img [ref=e385]
+                          - button "DO" [ref=e387] [cursor=pointer]
+                          - link "오늘, 오전 10:52:30" [ref=e388] [cursor=pointer]:
+                            - /url: https://doyeon-x5r9052.slack.com/archives/C0BBG37MPTR/p1781920350026859
+                            - text: 오전 10:52
+                          - text: "#doyeon-전체에 참여했습니다."
+                    - listitem [ref=e389]
+                    - list "doyeon-전체 (채널)" [ref=e391]
+                - generic [ref=e395]:
+                  - group "작성기" [ref=e397]:
+                    - generic [ref=e399]:
+                      - toolbar "서식" [ref=e400]:
+                        - generic [ref=e401]:
+                          - generic:
+                            - generic:
+                              - button "굵게" [ref=e402] [cursor=pointer]:
+                                - img [ref=e403]
+                              - button "기울임꼴" [ref=e405] [cursor=pointer]:
+                                - img [ref=e406]
+                              - button "밑줄" [ref=e408] [cursor=pointer]:
+                                - img [ref=e409]
+                              - button "취소선" [ref=e411] [cursor=pointer]:
+                                - img [ref=e412]
+                              - button "링크" [ref=e415] [cursor=pointer]:
+                                - img [ref=e416]
+                              - button "순서가 지정된 목록" [ref=e418] [cursor=pointer]:
+                                - img [ref=e419]
+                              - button "글머리 기호 목록" [ref=e421] [cursor=pointer]:
+                                - img [ref=e422]
+                              - button "인용구" [ref=e425] [cursor=pointer]:
+                                - img [ref=e426]
+                              - button "코드" [ref=e428] [cursor=pointer]:
+                                - img [ref=e429]
+                              - button "코드 블록" [ref=e431] [cursor=pointer]:
+                                - img [ref=e432]
+                      - generic [ref=e435]:
+                        - textbox "doyeon-전체 님에게 메시지 보내기" [active] [ref=e436]:
+                          - paragraph [ref=e437]
+                        - generic:
+                          - generic:
+                            - generic:
+                              - generic:
+                                - generic: 
+                                - text: doyeon-전체
+                              - text: 에 메시지 보내기
+                      - toolbar "작성기 작업" [ref=e438]:
+                        - generic [ref=e440]:
+                          - button "첨부" [ref=e441] [cursor=pointer]:
+                            - img [ref=e442]
+                          - button [ref=e444]
+                        - generic [ref=e446]:
+                          - button "서식 표시" [pressed] [ref=e447] [cursor=pointer]:
+                            - img [ref=e448]
+                          - button "이모티콘" [ref=e450] [cursor=pointer]:
+                            - img [ref=e452]
+                          - button "다른 사람에게 멘션" [ref=e454] [cursor=pointer]:
+                            - img [ref=e455]
+                          - button "비디오 클립 기록" [ref=e458] [cursor=pointer]:
+                            - img [ref=e459]
+                          - button "오디오 클립 기록" [ref=e461] [cursor=pointer]:
+                            - img [ref=e462]
+                          - button "단축키 실행" [ref=e465] [cursor=pointer]:
+                            - img [ref=e466]
+                        - generic [ref=e469]:
+                          - button "지금 보내기" [disabled]:
+                            - img
+                          - button "나중에 예약" [disabled]:
+                            - img
+                  - generic [ref=e470]:
+                    - generic:
+                      - generic:
+                        - button: Shift + Enter 키를 눌러 새 행을 추가합니다
+        - toolbar "제어 스트립" [ref=e476]:
+          - button "새로 만들기" [ref=e477] [cursor=pointer]:
+            - img [ref=e479]
+          - button "집중 모드 켜기" [ref=e484] [cursor=pointer]:
+            - img [ref=e485]
+            - img [ref=e488]
+            - img [ref=e491]
+          - 'button "사용자: DO" [ref=e493] [cursor=pointer]':
+            - generic [ref=e495]:
+              - img [ref=e496]
+              - img [ref=e498]
+              - img "온라인, 알림 스누즈됨" [ref=e500]
+      - dialog "정보" [ref=e507]:
+        - generic [ref=e509]:
+          - img "종 이모티콘" [ref=e511]
+          - generic [ref=e512]:
+            - text: Slack은 고객이 허용해야 알림을 활성화할 수 있습니다.
+            - button "알림 활성화" [ref=e513] [cursor=pointer]
+        - button "닫기" [ref=e514] [cursor=pointer]:
+          - img [ref=e515]
+      - generic:
+        - generic:
+          - img
+  - generic [ref=e520]:
+    - alert [ref=e521]
+    - log [ref=e522]

@@ -1,0 +1,208 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - text: 
+      - link "Slack API" [ref=e5] [cursor=pointer]:
+        - /url: https://api.slack.com/
+        - img "Slack API" [ref=e6]
+      - generic [ref=e8]:
+        - link "Changelog" [ref=e9] [cursor=pointer]:
+          - /url: https://docs.slack.dev/changelog
+        - link "Documentation" [ref=e10] [cursor=pointer]:
+          - /url: /#read_the_docs
+        - link "Tutorials" [ref=e11] [cursor=pointer]:
+          - /url: /tutorials
+        - link "Your Apps" [ref=e12] [cursor=pointer]:
+          - /url: /apps
+  - generic [ref=e14]:
+    - generic:
+      - navigation [ref=e15]:
+        - generic [ref=e16] [cursor=pointer]:
+          - text: 
+          - img [ref=e17]
+          - text: 윤비서 알림
+        - generic [ref=e18]:
+          - heading "Settings" [level=4] [ref=e19]
+          - list [ref=e20]:
+            - listitem [ref=e21]:
+              - link "Basic Information" [ref=e22] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/general?
+            - listitem [ref=e23]:
+              - link "Collaborators" [ref=e24] [cursor=pointer]:
+                - /url: https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/collaborators
+            - listitem [ref=e25]:
+              - link "Socket Mode" [ref=e26] [cursor=pointer]:
+                - /url: https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/socket-mode
+            - listitem [ref=e27]:
+              - link "Install App" [ref=e28] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/install-on-team?
+            - listitem [ref=e29]:
+              - link "Manage Distribution" [ref=e30] [cursor=pointer]:
+                - /url: https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/distribute
+          - heading "Features" [level=4] [ref=e31]
+          - list [ref=e32]:
+            - listitem [ref=e33]:
+              - link "App Home" [ref=e34] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/app-home?
+            - listitem [ref=e35]:
+              - link "Agents & AI Apps" [ref=e36] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/app-assistant?
+            - listitem [ref=e37]:
+              - link "Work Object Previews New Feature" [ref=e38] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/rich-previews?
+                - text: Work Object Previews
+                - generic "New Feature" [ref=e39]: NEW
+            - listitem [ref=e40]:
+              - link "Workflow Steps" [ref=e41] [cursor=pointer]:
+                - /url: https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/functions
+            - listitem [ref=e42]:
+              - link "Org Level Apps" [ref=e43] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/org-level?
+            - listitem [ref=e44]:
+              - link "Incoming Webhooks" [ref=e45] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/incoming-webhooks?
+            - listitem [ref=e46]:
+              - link "Interactivity & Shortcuts" [ref=e47] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/interactive-messages?
+            - listitem [ref=e48]:
+              - link "Slash Commands" [ref=e49] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/slash-commands?
+            - listitem [ref=e50]:
+              - link "Steps from Apps Legacy Feature" [ref=e51] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/workflow-extensions?
+                - generic [ref=e52]:
+                  - text: Steps from Apps
+                  - generic "Legacy Feature" [ref=e53]: LEGACY
+            - listitem [ref=e54]:
+              - link "OAuth & Permissions" [ref=e55] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/oauth?
+            - listitem [ref=e56]:
+              - link "Event Subscriptions" [ref=e57] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/event-subscriptions?
+            - listitem [ref=e58]:
+              - link "User ID Translation" [ref=e59] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/user-ids?
+            - listitem [ref=e60]:
+              - link "App Manifest" [ref=e61] [cursor=pointer]:
+                - /url: https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/app-manifest
+            - listitem [ref=e62]:
+              - link "Beta Features" [ref=e63] [cursor=pointer]:
+                - /url: /apps/A0BBVG01RQW/developer-beta?
+          - heading "Submit to Slack Marketplace" [level=4] [ref=e64]
+          - list [ref=e65]:
+            - listitem [ref=e66]:
+              - link "Review & Submit" [ref=e67] [cursor=pointer]:
+                - /url: https://app.slack.com/app-settings/T0BBZCU1ZHP/A0BBVG01RQW/submission
+        - generic [ref=e68]:
+          - paragraph
+          - link "Give feedback" [ref=e70] [cursor=pointer]:
+            - /url: https://slack.com/help/requests/new?cu_web_tags=app_config_feedback
+          - paragraph
+          - paragraph [ref=e71]:
+            - text: Slack
+            - generic [ref=e72]: 
+          - list [ref=e73]:
+            - listitem [ref=e74]:
+              - link "Help" [ref=e75] [cursor=pointer]:
+                - /url: https://slack.com/help
+            - listitem [ref=e76]:
+              - link "Contact" [ref=e77] [cursor=pointer]:
+                - /url: https://slack.com/help/requests/new
+            - listitem [ref=e78]:
+              - link "Policies" [ref=e79] [cursor=pointer]:
+                - /url: https://slack.com/terms-of-service
+            - listitem [ref=e80]:
+              - link "Our Blog" [ref=e81] [cursor=pointer]:
+                - /url: https://slackhq.com/
+      - generic [ref=e82]:
+        - heading "App Home" [level=1] [ref=e83]
+        - generic [ref=e84]:
+          - generic [ref=e87]:
+            - generic [ref=e88]:
+              - heading "Where people find your app on Slack" [level=4] [ref=e89]
+              - paragraph [ref=e90]:
+                - text: Your app’s home includes three tabs (Home, Messages and About) that help people have richer interactions with your app and better understand its functionality.
+                - link "Learn more" [ref=e91] [cursor=pointer]:
+                  - /url: https://api.slack.com/reference/app-home
+            - img "App Home Image" [ref=e92]
+          - generic [ref=e93]:
+            - generic [ref=e94]:
+              - heading "Your App’s Presence in Slack" [level=4] [ref=e95]
+              - paragraph [ref=e96]: Your app display name and presence is how your users will see your app in Slack.
+              - generic [ref=e97]:
+                - generic [ref=e98]:
+                  - strong [ref=e99]: App Display Name
+                  - button "Edit" [ref=e100] [cursor=pointer]
+                - generic [ref=e101]:
+                  - strong [ref=e103]: "Display Name (Bot Name):"
+                  - strong [ref=e105]: "Default Name:"
+              - generic [ref=e107]:
+                - strong [ref=e109]: Always Show My Bot as Online
+                - switch "Always Show My Bot as Online" [ref=e110] [cursor=pointer]
+                - text: 
+            - generic [ref=e111]:
+              - heading "Bot Token Added" [level=4] [ref=e112]
+              - paragraph [ref=e113]:
+                - text: A
+                - link "bot token" [ref=e114] [cursor=pointer]:
+                  - /url: /docs/token-types#bot
+                - text: in your app lets users at-mention it, add it to channels and conversations, and allows you to turn on tabs in your app’s home. It makes it possible for users to interact with your app in Slack. You can adjust your Bot Token’s permissions in
+                - link "OAuth & Permissions" [ref=e115] [cursor=pointer]:
+                  - /url: oauth
+                - text: .
+          - generic [ref=e117]:
+            - generic [ref=e118]:
+              - heading "Show Tabs" [level=3] [ref=e119]
+              - paragraph [ref=e120]: Turn on the Home tab and/or Message tab to display in your app home.
+              - generic [ref=e121]:
+                - generic [ref=e122]:
+                  - paragraph [ref=e123]: Home Tab
+                  - paragraph [ref=e124]: Block Kit components you add to this tab let people easily interact with this app.
+                - generic [ref=e125]:
+                  - switch "Display Home tab" [ref=e126] [cursor=pointer]
+                  - text: 
+              - generic [ref=e128]:
+                - generic [ref=e129]: Helpful links
+                - list [ref=e130]:
+                  - listitem [ref=e131]:
+                    - link "App Home documentation" [ref=e132] [cursor=pointer]:
+                      - /url: https://api.slack.com/surfaces/tabs
+                  - listitem [ref=e133]:
+                    - link "How to use Block Kit" [ref=e134] [cursor=pointer]:
+                      - /url: https://api.slack.com/block-kit
+                  - listitem [ref=e135]:
+                    - link "Block Kit Builder tool" [ref=e136] [cursor=pointer]:
+                      - /url: https://api.slack.com/tools/block-kit-builder
+            - generic [ref=e137]:
+              - generic [ref=e138]:
+                - generic [ref=e139]:
+                  - paragraph [ref=e140]: Messages Tab
+                  - paragraph [ref=e141]: Direct messages your app sends will show in this tab.
+                - generic [ref=e142]:
+                  - switch "Display Messages tab" [checked] [ref=e143] [cursor=pointer]
+                  - text: 
+              - generic [ref=e145] [cursor=pointer]:
+                - generic [ref=e146]: Allow users to send Slash commands and messages from the messages tab
+                - checkbox "Allow users to send Slash commands and messages from the messages tab" [ref=e148]
+            - generic [ref=e150]:
+              - paragraph [ref=e151]: About Tab
+              - paragraph [ref=e152]:
+                - text: Helpful info about what this app does will show in this tab. You can edit this info in the app’s
+                - link "basic information" [ref=e153] [cursor=pointer]:
+                  - /url: /apps/A0BBVG01RQW/general?
+                - text: section.
+  - generic [ref=e154]:
+    - alert [ref=e155]
+    - log [ref=e156]
+  - generic [ref=e157]:
+    - alert [ref=e158]
+    - log [ref=e159]
+  - generic [ref=e160]:
+    - alert [ref=e161]
+    - log [ref=e162]
+  - generic [ref=e163]:
+    - alert [ref=e164]
+    - log [ref=e165]
+  - generic [ref=e166]:
+    - alert [ref=e167]
+    - log [ref=e168]
