@@ -211,6 +211,15 @@ const menuSections: MenuSection[] = [
           </svg>
         ),
       },
+      {
+        label: "Vercel 배포 메모",
+        href: "/dashboard/vercel-deployments",
+        icon: (
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2L2 19.8h20L12 2z" />
+          </svg>
+        ),
+      },
     ],
   },
 ];
